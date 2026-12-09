@@ -107,8 +107,8 @@ postman/             v3 YAML collection + environment
 ## Honest limitations
 
 - **Tesco and Sainsbury's may block a datacentre IP** with Akamai. The service detects the
-  block, retries through its own fetch path, and otherwise reports the failure. It does not
-  attempt to defeat the protection.
+  block and returns `failure_type: page_blocked` without calling a model. It does not attempt
+  to defeat the protection.
 - **ASDA product pages can trigger Cloudflare**; the service stays on the search page and
   reads result tiles instead, so the returned URL may be one it did not itself render.
 - **`success: false` is a normal answer**, not an outage. Never fabricate a price to avoid it.

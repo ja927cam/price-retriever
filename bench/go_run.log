@@ -1,0 +1,9 @@
+
+=== opencode-go/deepseek-v4.1-flash ===
+  asda        OK  £3.88 in=6433 out=170 cache=1152 cost=$0.000000 17.2s 
+  tesco       MISS £None in=0 out=0 cache=0 cost=$0.000000 5.7s Retailer blocked automated access to thi
+  sainsburys  MISS £None in=0 out=0 cache=0 cost=$0.000000 5.7s Retailer blocked automated access to thi
+  morrisons   MISS £None in=11429 out=119 cache=1152 cost=$0.000000 9.6s Product not stocked at this retailer. Pa
+  amazon      OK  £17.15 in=8431 out=210 cache=1152 cost=$0.000000 25.8s 
+
+wrote /home/james/Work/price-retriever/bench/go_results.json

@@ -17,7 +17,7 @@ from app.schemas import (
 )
 from app.config import get_current_model, set_current_model, parse_model, SUPPORTED_STORES
 from app.retailers import get_retailer, is_allowed_url, ALLOWED_DOMAINS
-from app.agent.runner import build_prompt, run_opencode, retrieve_with_browser
+from app.agent.runner import retrieve_with_browser
 from app.browser.chromium import get_manager
 
 router = APIRouter()
@@ -87,6 +87,7 @@ async def retrieve_prices_batch(req: BatchPriceRequest):
             confidence=result.get("confidence") or 0.0,
             price_source=result.get("price_source"),
             error=result.get("error"),
+            failure_type=result.get("failure_type"),
             pricing=result.get("pricing"),
             offer=result.get("offer"),
         )
@@ -141,6 +142,7 @@ async def retrieve_price(req: PriceRequest):
         confidence=result.get("confidence") or 0.0,
         price_source=result.get("price_source"),
         error=result.get("error"),
+        failure_type=result.get("failure_type"),
         pricing=result.get("pricing"),
         offer=result.get("offer"),
     )

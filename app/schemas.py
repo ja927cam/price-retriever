@@ -63,6 +63,8 @@ class PriceResponse(BaseModel):
     confidence: float = 0.0
     price_source: Optional[str] = None
     error: Optional[str] = None
+    # Machine-readable reason when success is false
+    failure_type: Optional[str] = None
     # New detailed fields - minimal but sufficient for offers/loyalty
     pricing: Optional[PricingDetail] = None
     offer: Optional[OfferDetail] = None

@@ -1,0 +1,107 @@
+[
+  {
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "store": "asda",
+    "product": "Heinz Baked Beans 4 x 415g",
+    "success": true,
+    "price": 3.88,
+    "url": "https://www.asda.com/groceries/product/baked-beans/heinz-baked-beans-4-x-415g/549486",
+    "pricing": {
+      "standard_price": 3.88,
+      "loyalty_price": null,
+      "loyalty_scheme": null,
+      "per_unit_price": "\u00a32.34/kg"
+    },
+    "offer": null,
+    "error": "",
+    "tokens": {
+      "input": 6433,
+      "output": 170,
+      "reasoning": 220,
+      "cache_read": 1152,
+      "cost": 0.0
+    },
+    "wall": 17.2
+  },
+  {
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "store": "tesco",
+    "product": "Robinsons Apple & Blackcurrant 1.75L Double Concentrate No Added Sugar Squash 1.75L",
+    "success": false,
+    "price": null,
+    "url": null,
+    "pricing": null,
+    "offer": null,
+    "error": "Retailer blocked automated access to this page.",
+    "tokens": {
+      "input": 0,
+      "output": 0,
+      "reasoning": 0,
+      "cache_read": 0,
+      "cost": 0.0
+    },
+    "wall": 5.7
+  },
+  {
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "store": "sainsburys",
+    "product": "Cadbury Dairy Milk Chocolate Bar 180g",
+    "success": false,
+    "price": null,
+    "url": null,
+    "pricing": null,
+    "offer": null,
+    "error": "Retailer blocked automated access to this page.",
+    "tokens": {
+      "input": 0,
+      "output": 0,
+      "reasoning": 0,
+      "cache_read": 0,
+      "cost": 0.0
+    },
+    "wall": 5.7
+  },
+  {
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "store": "morrisons",
+    "product": "Warburtons Toastie White Bread 800g",
+    "success": false,
+    "price": null,
+    "url": null,
+    "pricing": null,
+    "offer": null,
+    "error": "Product not stocked at this retailer. Page is the Morrisons 'All Products' category listing; no Warburtons Toastie White Bread 800g (or any Warburtons bread) ap",
+    "tokens": {
+      "input": 11429,
+      "output": 119,
+      "reasoning": 179,
+      "cache_read": 1152,
+      "cost": 0.0
+    },
+    "wall": 9.6
+  },
+  {
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "store": "amazon",
+    "product": "Coca-Cola Original Taste 24 x 330ml Cans",
+    "success": true,
+    "price": 17.15,
+    "url": "https://www.amazon.co.uk/Coca-Cola-Zero-7-92-Litre/dp/B007C7KGKI/ref=sr_1_1?dib=eyJ2IjoiMSJ9.vjDRzDoGE8Kr-CR_q8-Xw0Vxlj735R2ytcb78mIdbQGAjBVqzeZRcsI5-PXMwIgRc9ujUF7CFcNlornsXYLTXf-mCzF2IzXfvRVBr8-s316gx-VYYeOjnY8EYJoZcVAS_n_bM8dxpMVsf4uDS7KkPD9e7QP3zH69iHh5WZPfLfIOMHoQglaNlSzmloPoPLRg_j2KH5pEClEOFcw6cznOpanKwBBzC06VTQqv8RDcit9JnHbvuJdECD9TnIkicmFVqKlc6IoxgQ5A8Bz28RNmX-Ue2YsiwPghKq47Li6hgg0.abL-A-KwdLDsgsX9dtTeQzB6p4lGlsl5-e8vpIDEh7M&dib_tag=se&keywords=Coca-Cola+Original+Taste+24+x+330ml+Cans&qid=1796833175&sr=8-1",
+    "pricing": {
+      "standard_price": 17.15,
+      "loyalty_price": null,
+      "loyalty_scheme": null,
+      "per_unit_price": "\u00a32.17/l"
+    },
+    "offer": "Save 15% on any 3",
+    "error": "",
+    "tokens": {
+      "input": 8431,
+      "output": 210,
+      "reasoning": 834,
+      "cache_read": 1152,
+      "cost": 0.0
+    },
+    "wall": 25.8
+  }
+]

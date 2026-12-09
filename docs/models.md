@@ -123,6 +123,40 @@ Keep a paid model configured as the thing you switch to if a free tier starts re
 `provider.free-limit`; the failure is clean and immediate, so an automated switch is
 practical.
 
+## OpenCode Go: measured cost per lookup
+
+Go is a flat subscription, and the CLI reports `cost: 0.0` for every Go call — there is no
+per-token charge to read off. What you actually spend is tokens, which is what the quota
+counts, so that is what was measured.
+
+One Go model (`opencode-go/deepseek-v4.1-flash`), five real items across five retailers,
+current reader-contract build:
+
+| Item | Store | Result | Input | Output | Latency |
+|---|---|---|---|---|---|
+| Heinz Baked Beans 4 x 415g | asda | £3.88 ok | 6,433 | 170 | 17.2s |
+| Robinsons Apple & Blackcurrant 1.75L | tesco | `page_blocked` | **0** | **0** | 5.7s |
+| Cadbury Dairy Milk 180g | sainsburys | `page_blocked` | **0** | **0** | 5.7s |
+| Warburtons Toastie 800g | morrisons | `product_not_found` | 11,429 | 119 | 9.6s |
+| Coca-Cola Original 24 x 330ml | amazon | £17.15 ok | 8,431 | 210 | 25.8s |
+
+Takeaways:
+
+- **Successful lookup ≈ 6–8.5k input / ~200 output tokens.** That is the whole cost; no
+  per-call fee is charged on Go.
+- **Blocked pages cost zero tokens.** The service detects the block before calling a model,
+  so a retailer that refuses you is fast and free to fail.
+- **Rough quota arithmetic:** at ~7.5k input tokens per lookup, a 1M-token daily allowance is
+  on the order of 100+ lookups/day. Check your own plan's allowance; the service exposes
+  `GET /stats` so you can watch actual consumption rather than estimate.
+- **Free models cost the same in tokens**, just against a shared free pool with a hard
+  `429 Free usage limit reached` when exhausted (see above). For identical work, choose on
+  latency: `deepseek-v4.1-flash-free` at ~6s is the best free default.
+
+Why the numbers are lower than a "let the agent browse" design: the browser has already
+fetched, rendered and reduced the page. The model reads ~6k characters of text plus a few
+structured fields. Nothing is spent discovering URLs, clicking, or retrying.
+
 ## Reading the table
 
 - **Correct / fixtures** is the headline. 3/4 with the miss being a failure to refuse on the

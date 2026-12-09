@@ -8,32 +8,10 @@ from pathlib import Path
 from typing import Optional
 
 from app.config import get_current_model, OPENCODE_TIMEOUT, MAX_AGENT_ITERATIONS
-from app.retailers import get_retailer
 
-INSTRUCTIONS_PATH = Path(__file__).parent / "instructions.md"
+# Usage of the most recent agent invocation, for cost telemetry and benchmarks.
+LAST_USAGE: dict = {"input": 0, "output": 0, "reasoning": 0, "cache_read": 0, "cost": 0.0}
 
-def build_prompt(store: str, product: str, url: Optional[str]) -> str:
-    retailer = get_retailer(store)
-    hints = retailer["hints"] if retailer else ""
-    instructions = INSTRUCTIONS_PATH.read_text() if INSTRUCTIONS_PATH.exists() else ""
-    prompt = f"""{instructions}
-
----
-
-## CURRENT TASK
-Retailer: {store} ({retailer['name'] if retailer else store})
-Product: {product}
-URL: {url if url else "None - you must search the retailer"}
-
-{hints}
-
-Additional guidance:
-- You have browser tools available via MCP if configured, otherwise use webfetch/search capabilities.
-- If browser tools are not available, use webfetch to retrieve retailer pages directly.
-- Return ONLY the JSON object described above, no extra commentary.
-- Bounded iterations: {MAX_AGENT_ITERATIONS}
-"""
-    return prompt
 
 def extract_json(text: str) -> Optional[dict]:
     """Extract JSON object from opencode output"""
@@ -153,11 +131,15 @@ def _parse_pricing(data: dict, price_fallback: Optional[float]) -> Optional[dict
     return {"standard_price": std, "loyalty_price": loy, "loyalty_scheme": scheme, "per_unit_price": per}
 
 def validate_result(data: dict) -> dict:
-    """Validate and normalize agent result"""
+    """Validate and normalize a model result (supports both status/fail_type and success)."""
     if not isinstance(data, dict):
         raise ValueError("Result is not a dict")
-    # Required fields
-    success = bool(data.get("success", False))
+    if "success" in data:
+        success = bool(data.get("success"))
+    else:
+        success = (str(data.get("status", "")).lower() == "ok")
+    fail_type = (data.get("fail_type") or None)
+    note = (data.get("note") or None)
     price = data.get("price")
     if price is not None:
         try:
@@ -199,6 +181,8 @@ def validate_result(data: dict) -> dict:
         "error": error if not success else None,
         "pricing": pricing if success else None,
         "offer": offer if success else None,
+        "failure_type": None if success else (fail_type or "agent_error"),
+        "note": note,
     }
 
 async def run_opencode(task_prompt: str, model: Optional[str] = None, timeout: int = OPENCODE_TIMEOUT) -> dict:
@@ -230,6 +214,7 @@ async def run_opencode(task_prompt: str, model: Optional[str] = None, timeout: i
         # When --format json, output is JSONL with {"type":"text", "part":{"text":"..."}}
         # Extract all text parts
         combined_text = ""
+        usage = {"input": 0, "output": 0, "reasoning": 0, "cache_read": 0, "cost": 0.0}
         for line in out.splitlines():
             line=line.strip()
             if not line:
@@ -238,15 +223,25 @@ async def run_opencode(task_prompt: str, model: Optional[str] = None, timeout: i
                 obj = json.loads(line)
                 if isinstance(obj, dict) and obj.get("type") == "text":
                     combined_text += obj.get("part", {}).get("text","") + "\n"
+                elif isinstance(obj, dict) and obj.get("type") == "step_finish":
+                    part = obj.get("part", {}) or {}
+                    tok = part.get("tokens", {}) or {}
+                    usage["input"] += tok.get("input", 0)
+                    usage["output"] += tok.get("output", 0)
+                    usage["reasoning"] += tok.get("reasoning", 0)
+                    usage["cache_read"] += (tok.get("cache") or {}).get("read", 0)
+                    usage["cost"] += part.get("cost", 0) or 0
                 elif isinstance(obj, dict) and "success" in obj:
                     # direct JSON object
                     return validate_result(obj)
             except:
                 continue
+        LAST_USAGE.update(usage)
+
         # If we have combined text, try to extract JSON from it
         if combined_text.strip():
             data = extract_json(combined_text)
-            if data and "success" in data:
+            if data and ("success" in data or "status" in data):
                 try:
                     return validate_result(data)
                 except Exception as e:
@@ -256,7 +251,7 @@ async def run_opencode(task_prompt: str, model: Optional[str] = None, timeout: i
 
         # Fallback: try to extract from raw out
         data = extract_json(out)
-        if data and "success" in data:
+        if data and ("success" in data or "status" in data):
             try:
                 return validate_result(data)
             except Exception as e:
@@ -272,110 +267,162 @@ async def run_opencode(task_prompt: str, model: Optional[str] = None, timeout: i
     except Exception as e:
         return {"success": False, "price": None, "currency": "GBP", "availability": "unknown", "product_url": None, "confidence": 0.0, "price_source": None, "error": str(e)[:800]}
 
-MINIMAL_PARSE_PROMPT = """You are a human-like product page reader. You are given the rendered content of ONE retailer page that has already been fetched for you (URL, title, readable page text, and any structured data). Do not browse. Read it like a person would and report what you actually see.
+PAGE_READER_PROMPT = """You read ONE captured retailer web page and report what it shows. Output a single JSON object and nothing else.
 
-Your job: decide whether this page shows the product the user asked for, and if so report its real price and offer.
+Rules:
+- Use ONLY the DATA below. Do not fetch anything yourself, do not search, do not use tools, and do not use outside knowledge of shops or prices.
+- Match the requested product on brand, variant/flavour and pack size. 1L and 1.75L are different products; "Pack of 4" of an item is not the same as a single pack. If the page lists several results, pick the one that matches.
+- Report only that product's price. Ignore delivery charges, minimum spend banners, recommendations and ads.
+- If the page cannot answer, do not guess: return status "fail" with the fail_type that fits and a short note.
 
-How to judge a match:
-- Compare brand, product name, variant/flavour and pack size or volume against the requested product.
-- If the page is a single product page, confirm it is the requested item. If it is a different item (different flavour, different size, a bundle), say so with success=false.
-- If the page is a listing/search page, scan the visible results and pick the ONE listing that best matches the requested product, including its pack size. Multipacks are fine if the requested product is a multipack; ignore listings that are a different size/count than requested. Report the price of the listing you picked and use its URL.
-- Be precise about size: 1L and 1.75L are different products. "Pack of 4" of the right item is different from a single pack unless that is what was asked for.
-- Never invent a price, offer or URL. If the page does not contain the requested item, return success=false with a short reason.
-- If the product simply does not exist (no such variant, discontinued, not stocked), say so plainly in error (e.g. "No such product on this retailer"). Never substitute a similar item, a different size or a different flavour to avoid returning false.
+OUTPUT (JSON only, no prose, no markdown):
+{"status":"ok","fail_type":null,"price":number|null,"currency":"GBP","availability":"in_stock"|"out_of_stock"|"unknown","product_url":string|null,"confidence":0.0-1.0,"price_source":"json-ld"|"html"|"text"|"tile","pricing":{"standard_price":number|null,"loyalty_price":number|null,"loyalty_scheme":string|null,"per_unit_price":string|null},"offer":{"description":string,"type":"loyalty"|"multibuy"|"bundle"|"bogof"|"discount"|"other","required_quantity":number|null,"paid_quantity":number|null,"free_quantity":number|null,"bundle_price":number|null,"effective_unit_price":number|null,"loyalty_only":true|false}|null,"note":string|null}
 
-Return ONLY this JSON (no markdown):
-{"success": true|false, "price": number|null, "currency":"GBP", "availability":"in_stock"|"out_of_stock"|"unknown", "product_url": string|null, "confidence": 0.0-1.0, "price_source":"html"|"json-ld"|"text"|"search-tile", "error": string|null, "pricing": {"standard_price": number|null, "loyalty_price": number|null, "loyalty_scheme": string|null, "per_unit_price": string|null}, "offer": {"description": string|null, "type": string|null, "required_quantity": number|null, "paid_quantity": number|null, "free_quantity": number|null, "bundle_price": number|null, "effective_unit_price": number|null, "loyalty_only": true|false}|null}
+fail_type is one of:
+- "product_not_found" - the product is not on this page / not stocked
+- "size_mismatch" - only a different pack size or variant is shown
+- "page_blocked" - the page is a block, captcha or access-denied page
+- "page_not_product" - the page is a homepage, category or search page with no usable product
+- "price_not_found" - the product is present but no price is visible
+- "ambiguous" - more than one plausible match, cannot pick safely
 
-Pricing fields:
-- pricing.standard_price: the normal price for one unit, what a shopper without any card pays.
-- pricing.loyalty_price + pricing.loyalty_scheme: card-only price (Clubcard / Nectar / Morrisons More) if shown, else null. Never present a loyalty price as the standard price.
-- pricing.per_unit_price: the unit price text exactly as shown, e.g. "£1.57/litre".
-- price should equal pricing.standard_price.
+Pricing: standard_price is what any shopper pays for one unit. loyalty_price plus loyalty_scheme (Clubcard, Nectar, Morrisons More) only if the page shows a card price; never report a loyalty price as the standard price. per_unit_price is the unit price text as shown. price equals pricing.standard_price.
 
-Offer: capture the offer text exactly as shown plus its structure. "Any 2 for £3" -> required_quantity 2, bundle_price 3.00, effective_unit_price 1.50. "3 for 2" -> required 3, paid 2, free 1. "Buy 1 get 1 free" -> required 2, paid 1, free 1. If a loyalty price is the only promotion, offer.type = "loyalty" and loyalty_only = true. If there is no offer, offer = null.
+Offer: description verbatim. "Any 2 for £3" -> required_quantity 2, bundle_price 3.00. "3 for 2" -> required 3, paid 2, free 1. "Buy 1 get 1 free" -> required 2, paid 1, free 1. Loyalty-only price -> type "loyalty", loyalty_only true. No offer -> null.
 
-Ignore delivery charges, minimum spend banners, and recommendations; report only the product's own price. Report the product page URL you actually used, not a search URL.
+DATA:
 """
 
-async def retrieve_with_browser(store: str, product: str, url: Optional[str] = None, model: Optional[str] = None, timeout: int = OPENCODE_TIMEOUT) -> dict:
-    """High-level: browser fetch (Playwright handles Cloudflare) + minimal opencode parse (few tokens)."""
-    # 1. Fetch via browser (handles ASDA 403)
-    browser_data = None
+FAIL_MESSAGES = {
+    "product_not_found": "Product not stocked at this retailer.",
+    "size_mismatch": "Only a different pack size or variant was found.",
+    "page_blocked": "Retailer blocked automated access to this page.",
+    "page_not_product": "Page did not show a usable product listing.",
+    "price_not_found": "Product found but no price was visible.",
+    "ambiguous": "Several possible matches; could not choose safely.",
+    "page_unreachable": "Could not load the page.",
+    "agent_error": "Page reader failed to return a usable result.",
+}
+
+
+def _fail(fail_type: str, note: str = "", **extra) -> dict:
+    msg = FAIL_MESSAGES.get(fail_type, FAIL_MESSAGES["agent_error"])
+    if note:
+        msg = f"{msg} {note}".strip()
+    out = {
+        "success": False,
+        "price": None,
+        "currency": "GBP",
+        "availability": "unknown",
+        "product_url": None,
+        "confidence": 0.0,
+        "price_source": None,
+        "error": msg[:500],
+        "failure_type": fail_type,
+        "pricing": None,
+        "offer": None,
+    }
+    out.update(extra)
+    return out
+
+
+def _normalise_reader_output(data: dict, browser_data: dict) -> dict:
+    """Turn the page reader's {status,fail_type,...} into the service's result shape."""
+    if not isinstance(data, dict):
+        return _fail("agent_error", "Non-object output.")
+
+    status = (data.get("status") or ("ok" if data.get("success") else "fail")).lower()
+    if status != "ok":
+        return _fail(
+            (data.get("fail_type") or "agent_error").lower(),
+            (data.get("note") or data.get("error") or "")[:200],
+        )
+
+    # status == ok: run the normal validator, then prefer our own product link
+    merged = dict(data)
+    merged["success"] = True
+    result = validate_result(merged)
+    if not result["success"]:
+        return _fail("price_not_found", (data.get("note") or "")[:200])
+
+    product_link = browser_data.get("product_link")
+    url = result.get("product_url") or ""
+    if product_link and (not url or "/search" in url or "/s?k=" in url):
+        result["product_url"] = product_link
+    if not result.get("product_url"):
+        final = browser_data.get("final_url") or ""
+        if "/product/" in final or "/dp/" in final or "/products/" in final:
+            result["product_url"] = final
+    result["failure_type"] = None
+    return result
+
+
+async def retrieve_with_browser(store: str, product: str, url: Optional[str] = None,
+                                model: Optional[str] = None,
+                                timeout: int = OPENCODE_TIMEOUT) -> dict:
+    """Fetch the page ourselves, then let the model read only that data.
+
+    The model never browses. If the page cannot be fetched or is blocked we fail here and
+    report a failure type instead of asking a model to go and look.
+    """
+    from app.agent.runner_browser import fetch_via_browser
+
     try:
-        from app.agent.runner_browser import fetch_via_browser
         browser_data = await fetch_via_browser(store, product, url)
     except Exception as e:
-        browser_data = {"error": str(e)[:500]}
+        return _fail("page_unreachable", f"{type(e).__name__}: {e}"[:200])
 
-    # Detect Akamai/WAF block where browser IP is flagged but opencode's network may succeed (Tesco/Sainsburys)
-    text_for_block = (browser_data.get("text_snippet") or "") + " " + (browser_data.get("title") or "")
-    is_blocked = False
-    if browser_data and ("Access Denied" in text_for_block or "Reference #18" in text_for_block or browser_data.get("is_blocked")):
-        is_blocked = True
-    if browser_data and store in ("tesco","sainsburys") and is_blocked:
-        prompt = build_prompt(store, product, url) + "\n\nBrowser fetch was Akamai-blocked on this IP (Access Denied). Retry via your own webfetch (your IP may not be blocked). Keep tokens minimal."
-        return await run_opencode(prompt, model=model, timeout=timeout)
-    if browser_data and store == "morrisons" and "/categories" in (browser_data.get("final_url") or ""):
-        prompt = build_prompt(store, product, url) + "\n\nBrowser fetch redirected to generic categories (bot detection). Retry via your own webfetch."
-        return await run_opencode(prompt, model=model, timeout=timeout)
-    if browser_data and store == "amazon" and "1-48 of" in (browser_data.get("product_name") or "") and not browser_data.get("search_tiles") and not browser_data.get("product_link"):
-        prompt = build_prompt(store, product, url) + "\n\nBrowser stayed on search results (no product navigation). Try your own search via webfetch."
-        return await run_opencode(prompt, model=model, timeout=timeout)
+    if not browser_data:
+        return _fail("page_unreachable", "No page data returned.")
 
-    if browser_data and browser_data.get("error") and "productName" not in browser_data:
-        # Browser failed completely - fallback to old heavy prompt
-        prompt = build_prompt(store, product, url) + "\n\nBrowser fetch failed: " + str(browser_data.get("error"))[:500] + "\nTry webfetch fallback but do NOT bypass bot protection."
-        return await run_opencode(prompt, model=model, timeout=timeout)
+    page_text = browser_data.get("text_snippet") or ""
+    title = browser_data.get("title") or ""
+    blob = f"{title} {page_text}"
 
-    # 2. Build minimal prompt with fetched data (truncated to keep tokens low)
-    # Keep tokens minimal: we send JSON dumps truncated
+    if browser_data.get("error"):
+        return _fail("page_unreachable", str(browser_data["error"])[:200])
+    if browser_data.get("is_blocked") or "Access Denied" in blob or "Reference #18" in blob \
+            or "Sorry, you have been blocked" in blob or "Just a moment" in title:
+        return _fail("page_blocked")
+
+    # Only what the reader needs. HTML is a small fallback for pages with no readable text.
     data_for_model = {
         "store": store,
         "requested_product": product,
-        "requested_url": url,
-        "fetched": {
-            "final_url": browser_data.get("final_url"),
-            "product_link": browser_data.get("product_link"),
-            "title": browser_data.get("title"),
+        "page": {
+            "url": browser_data.get("product_link") or browser_data.get("final_url"),
+            "title": title[:200],
             "product_name": browser_data.get("product_name"),
+            "text": page_text[:6000],
+            "html": None if len(page_text) > 200 else (browser_data.get("html_snippet") or "")[:2500],
             "json_ld": browser_data.get("json_ld"),
-            "price_candidates": browser_data.get("price_candidates"),
-            "offer_texts": browser_data.get("offer_texts"),
-            "per_unit": browser_data.get("per_unit"),
+            "prices": browser_data.get("price_candidates"),
+            "offers": browser_data.get("offer_texts"),
+            "unit_price": browser_data.get("per_unit"),
             "availability_hint": browser_data.get("availability_hint"),
-            "search_tiles": browser_data.get("search_tiles"),
-            # readable page text is the main evidence; html only if there is no text
-            "page_text": (browser_data.get("text_snippet") or "")[:9000],
-            "html": (browser_data.get("html_snippet") or "")[:3000] if not (browser_data.get("text_snippet") or "").strip() else None,
-        }
+            "tiles": browser_data.get("search_tiles"),
+        },
     }
-    # Compact JSON for model
-    import json as _json
-    fetched_json = _json.dumps(data_for_model, indent=2)[:22000]
-    minimal_prompt = MINIMAL_PARSE_PROMPT + "\n\nFetched data:\n" + fetched_json
+    payload = json.dumps(data_for_model, indent=1)[:18000]
+    result = await run_opencode(PAGE_READER_PROMPT + payload, model=model, timeout=timeout)
 
-    result = await run_opencode(minimal_prompt, model=model, timeout=timeout)
-    # Prefer real product link over search URL
+    if not result.get("success"):
+        return _fail(
+            (result.get("failure_type") or "agent_error"),
+            (result.get("note") or result.get("error") or "")[:200],
+        )
+
     product_link = browser_data.get("product_link")
-    # If opencode returned a search URL (contains /search) but we have a product link, replace
-    if result.get("product_url") and "/search" in result.get("product_url") and product_link and "/product/" in product_link:
+    url = result.get("product_url") or ""
+    if product_link and (not url or "/search" in url or "/s?k=" in url):
         result["product_url"] = product_link
-    # If success but product_url missing or is search, use product_link
-    if result.get("success") and (not result.get("product_url") or "/search" in result.get("product_url")) and product_link:
-        result["product_url"] = product_link
-        # Boost confidence if we now have a real product link and price was found
-        if result.get("confidence", 0) < 0.8 and product_link:
-            result["confidence"] = max(result.get("confidence", 0), 0.85)
-    # Fallback to final_url if still missing and final_url is a product page (not search/categories)
-    if result.get("success") and not result.get("product_url") and browser_data.get("final_url"):
-        fu = browser_data.get("final_url")
-        if "/product/" in fu or "/dp/" in fu:
-            result["product_url"] = fu
-    # Keep product_url for debugging even on failure if we have a product link
-    if not result.get("success") and not result.get("product_url") and product_link:
-        result["product_url"] = product_link
+    if not result.get("product_url"):
+        final = browser_data.get("final_url") or ""
+        if "/product/" in final or "/dp/" in final or "/products/" in final:
+            result["product_url"] = final
+    result["failure_type"] = None
     return result
+
 
 # Sync wrapper for testing
 def run_opencode_sync(task_prompt: str, model: Optional[str] = None) -> dict:

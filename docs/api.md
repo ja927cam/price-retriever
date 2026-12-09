@@ -68,6 +68,7 @@ The agent never searches a different retailer than the one requested.
 
 Field notes:
 
+- `failure_type` is `null` on success, otherwise a machine-readable reason (see table below).
 - `price` equals `pricing.standard_price` and exists for backwards compatibility.
 - `availability` is `in_stock`, `out_of_stock` or `unknown`. It is never invented.
 - `confidence` is 0–1. Roughly: ≥0.9 exact match, 0.6–0.9 probable, 0 no match.
@@ -92,6 +93,28 @@ business outcome, not a transport failure:
   "error": "No listing on the page matches the requested 999g pack size.",
   "pricing": null,
   "offer": null
+}
+```
+
+### failure_type values
+
+| Value | Meaning | What a caller should do |
+|---|---|---|
+| `product_not_found` | The retailer does not stock this product | Mark as unavailable; stop retrying until stock changes |
+| `size_mismatch` | Only a different pack size/variant was shown | Check the requested pack size, or accept a near match deliberately |
+| `page_blocked` | Retailer refused automated access (CAPTCHA/WAF) | Retry later; consider a different egress |
+| `page_not_product` | Landed on a homepage, category or empty search | Retry with a better product name or a known URL |
+| `price_not_found` | Product present, no price visible | Retry later; price may be loading or hidden |
+| `ambiguous` | Several plausible matches | Disambiguate by passing an exact `url` |
+| `page_unreachable` | Navigation failed entirely | Retry; treat as transport failure |
+| `agent_error` | Model returned nothing usable or timed out | Retry; if persistent, switch model |
+
+```json
+{
+  "success": false,
+  "failure_type": "size_mismatch",
+  "error": "Only a different pack size or variant was found. Search results list only the standard 4 x 415g pack.",
+  "price": null
 }
 ```
 

@@ -77,9 +77,10 @@ async def fetch_via_browser(store: str, product: str, url: Optional[str] = None,
         search_tiles = []
         if store == "amazon" and ("/s?" in page.url or "/s/" in page.url):
             try:
-                search_tiles = await page.evaluate(r"""() => {
+                search_tiles = await page.evaluate(r"""(product) => {
                     const out = [];
-                    const boxes = [...document.querySelectorAll('div[data-component-type="s-search-result"]')];
+                    const key = (product || "").split(/\s+/)[0].toLowerCase();
+                    const boxes = [...document.querySelectorAll('div[data-component-type="s-search-result"], div[data-asin]:not([data-asin=""])')];
                     for (const b of boxes) {
                         const a = b.querySelector('a[href*="/dp/"]');
                         if (!a) continue;
@@ -89,13 +90,37 @@ async def fetch_via_browser(store: str, product: str, url: Optional[str] = None,
                         let title = lines.find(x => x.length > 25 && !/^(best seller|sponsored|amazon's choice)/i.test(x)) || '';
                         const brand = (b.querySelector('h2')?.innerText || '').trim();
                         if (brand && !title.toLowerCase().startsWith(brand.toLowerCase())) title = (brand + ' ' + title).trim();
-                        if (!title || !title.toLowerCase().includes('robinson')) continue;
+                        if (!title) continue;
+                        if (key && key.length > 2 && !title.toLowerCase().includes(key)) continue;
                         const href = a.getAttribute('href') || '';
                         out.push({title: title.slice(0, 120), price: price, url: href.split('?')[0]});
                         if (out.length >= 10) break;
                     }
+                    if (out.length === 0) {
+                        // fallback: walk each /dp/ anchor up to its product container
+                        for (const a of document.querySelectorAll('a[href*="/dp/"]')) {
+                            let scope = a.closest('[data-asin]') || a.closest('li') || a.closest('div');
+                            if (!scope) continue;
+                            // price may sit outside the innermost container; climb a few levels
+                            for (let i = 0; i < 5 && !/£\s*\d/.test(scope.innerText || ''); i++) {
+                                if (!scope.parentElement) break;
+                                scope = scope.parentElement;
+                            }
+                            const txt = scope.innerText || '';
+                            const m = txt.match(/£\s*\d+\.\d{2}/);
+                            if (!m) continue;
+                            const h = scope.querySelector('h2, .a-text-normal, [class*="title"]');
+                            const title = ((h && h.innerText) || a.getAttribute('aria-label') || '')
+                                .replace(/\s+/g, ' ').trim();
+                            if (title.length < 12) continue;
+                            const href = (a.getAttribute('href') || '').split('?')[0];
+                            if (!href) continue;
+                            out.push({title: title.slice(0, 120), price: m[0], url: href});
+                            if (out.length >= 10) break;
+                        }
+                    }
                     return out;
-                }""")
+                }""", product)
             except Exception:
                 pass
 
@@ -144,6 +169,15 @@ async def fetch_via_browser(store: str, product: str, url: Optional[str] = None,
                     pass
                 await page.wait_for_timeout(800)
             await page.wait_for_timeout(2500)
+
+        # Morrisons search occasionally bounces to /categories; retry with the alternate query form
+        if store == "morrisons" and "/categories" in page.url and product:
+            try:
+                alt = "https://groceries.morrisons.com/search?q=" + urllib.parse.quote_plus(product)
+                await page.goto(alt, wait_until="domcontentloaded", timeout=15000)
+                await page.wait_for_timeout(2500)
+            except Exception:
+                pass
 
         try:
             t = await page.title()
@@ -286,7 +320,7 @@ async def fetch_via_browser(store: str, product: str, url: Optional[str] = None,
             "per_unit": price_data.get("perUnit"),
             "product_name": price_data.get("productName"),
             "product_link": price_data.get("productLink"),
-            "search_tiles": search_tiles[:10],
+            "search_tiles": list({(t.get("price"), t.get("url")): t for t in (search_tiles or [])}.values())[:10],
             "availability_hint": price_data.get("availability"),
             "text_snippet": text_snip[:12000],
             "html_snippet": html_snip[:8000],

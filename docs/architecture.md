@@ -55,15 +55,45 @@ JSON document rather than a live browsing session.
 6. The CLI's JSONL output is parsed, the model's JSON is validated and normalised
    (`success`, numbers coerced, offer quantities inferred), and returned.
 
-## Fallback path
+## The reader contract
 
-Some retailers (Tesco, Sainsbury's) sit behind Akamai and refuse the datacentre IP that
-Playwright uses. When the browser lands on an `Access Denied` page, the service hands the
-job to OpenCode's own fetch tooling, which egresses from a different path. That path costs
-more tokens (the agent browses itself) but converts a hard failure into an answer.
+The model is a page reader, not an agent. It receives one captured page and returns one JSON
+object. It is explicitly told not to fetch, search or use tools, and no tool is offered on
+this path — the CLI is invoked with a prompt only.
 
-Detection is content-based, not guesswork: the fetch result carries a `is_blocked` flag and
-the caller checks the page text for `Access Denied` / `Reference #18`.
+It answers with one of two shapes:
+
+```json
+{"status":"ok", "price":..., "pricing":{...}, "offer":{...}, ...}
+{"status":"fail", "fail_type":"product_not_found|size_mismatch|page_blocked|page_not_product|price_not_found|ambiguous", "note":"..."}
+```
+
+`fail_type` becomes the API's `failure_type`, so a caller can distinguish "we could not reach
+the page" from "that product does not exist there" without parsing prose.
+
+If the page cannot be fetched at all, or is a block/CAPTCHA page, the service never calls a
+model: it returns `page_blocked` or `page_unreachable` immediately. That is both faster and
+cheaper — there is nothing on the page to read.
+
+## What the reader is given
+
+Only what a person would need, and nothing else:
+
+| Field | Why |
+|---|---|
+| `requested_product` | What to look for |
+| `page.url`, `page.title` | Orientation; is this the right product page? |
+| `page.text` | Readable page text, product block first, capped (~6k chars) |
+| `page.html` | Only when the page has almost no readable text |
+| `page.prices` | Price elements already located in the DOM |
+| `page.offers` | Offer text already located in the DOM |
+| `page.unit_price` | Unit price string as displayed |
+| `page.tiles` | Search-result tiles (title, price, url) for listing pages |
+| `page.json_ld` | Structured data when present |
+
+The prompt itself is ~2.4k characters: rules, the JSON contract, the fail taxonomy. There is
+no retailer list, no search-URL table and no browsing guidance, because the model does not
+navigate.
 
 ## Isolation and cleanup
 

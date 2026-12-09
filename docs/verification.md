@@ -87,6 +87,27 @@ Loyalty pricing was observed and represented correctly in the same batch: Tesco 
 | Cloudflare challenges returned as content | no interstitial wait | title/content polling before extraction |
 | Batch of five took longer than one agent budget | sequential concurrency plus a slow store | semaphore + per-request timeout + snapshot of active model |
 
+## Reader-only refactor (post-verification)
+
+The earlier build had a fallback where, on a blocked page, OpenCode was asked to browse the
+retailer itself with its own tools. That was wrong: it used the model's tooling instead of
+ours, re-fetched data we had already collected, and inflated prompts with retailer
+descriptions.
+
+Current behaviour, verified after the refactor:
+
+| Case | Result |
+|---|---|
+| ASDA, real product | `success:true`, £3.88, real product URL, `failure_type:null` |
+| ASDA, made-up variant | `success:false`, `failure_type:size_mismatch`, note explains only the standard pack exists |
+| Tesco, blocked by Akamai | `success:false`, `failure_type:page_blocked`, **no model call made** |
+| Prompt | 2,392 chars, no retailer list, no browsing guidance, no tool instructions |
+| Tools offered | none — invocation is `opencode run --model X --format json <prompt>` |
+| Data handed over | `page.text`, `page.html` (fallback only), `prices`, `offers`, `unit_price`, `tiles`, `json_ld` |
+
+The service no longer calls an agent that can fetch anything. If the page cannot be read, the
+request fails with a typed reason and zero token spend.
+
 ## Deliberately not verified
 
 - **`docker compose up --build` inside this environment.** The Docker daemon is not running
