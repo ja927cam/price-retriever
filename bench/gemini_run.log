@@ -1,9 +1,0 @@
-
-=== google/gemini-flash-lite-latest ===
-  asda        OK  £3.88 in=7569 out=179 cache=0 cost=$0.002718 18.9s 
-  tesco       OK  £3.75 in=11149 out=274 cache=0 cost=$0.004030 14.0s 
-  sainsburys  OK  £2.75 in=10653 out=134 cache=0 cost=$0.003531 7.6s 
-  morrisons   OK  £1.4 in=10661 out=131 cache=0 cost=$0.003526 11.4s 
-  amazon      OK  £17.15 in=10262 out=191 cache=0 cost=$0.003556 15.4s 
-
-wrote /home/james/Work/price-retriever/bench/go_results.json
