@@ -3,6 +3,8 @@ FROM python:3.12-slim-bookworm
 ENV DEBIAN_FRONTEND=noninteractive
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
+# Keep browser binaries outside $HOME so a fresh non-root user can still read them.
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright
 
 # System deps + Node.js for opencode + Chromium deps
 # Only what the app and the CLI need; Playwright installs the browser libraries itself,
@@ -19,16 +21,15 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt \
     && playwright install --with-deps chromium firefox \
-    && playwright install chromium firefox
+    && chmod -R a+rX /opt/ms-playwright
 
 COPY app ./app
 
-# Create non-root user (opencode needs home)
-RUN useradd -m appuser && chown -R appuser:appuser /app
+# Create non-root user (opencode needs home) and the writable data + config dirs
+RUN useradd -m appuser \
+    && mkdir -p /home/appuser/.config/opencode /data \
+    && chown -R appuser:appuser /app /data /home/appuser/.config
 USER appuser
-
-# Ensure opencode config dir exists
-RUN mkdir -p /home/appuser/.config/opencode
 
 EXPOSE 8000
 
