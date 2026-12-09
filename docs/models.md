@@ -160,6 +160,57 @@ Why the numbers are lower than a "let the agent browse" design: the browser has 
 fetched, rendered and reduced the page. The model reads ~6k characters of text plus a few
 structured fields. Nothing is spent discovering URLs, clicking, or retrying.
 
+## Google Gemini Flash (paid, per-call cost visible)
+
+The Google provider is not enabled by default. Add a key through the API and the models appear
+immediately — no rebuild, no config editing:
+
+```bash
+curl -X POST localhost:8000/auth/keys -H 'Content-Type: application/json' \
+  -d '{"integration":"google","key":"<your key>","label":"Gemini API key"}'
+
+curl -s localhost:8000/models | jq -r '.models[] | select(.provider=="google") | .id'
+```
+
+### Which flash model actually answered
+
+| Model | Result |
+|---|---|
+| `google/gemini-flash-latest` | HTTP 503 `currently experiencing high demand` (Google-side), CLI retried twice then gave up |
+| `google/gemini-3.8-flash` | same 503 pattern |
+| `google/gemini-flash-lite-latest` | **works** — used for the measurements below |
+
+The 503s are upstream capacity, not auth or payload problems: the same key works on
+flash-lite. Worth knowing because a 503 looks like a service failure from the outside.
+
+### Measured cost per lookup
+
+Five real items, one store each, current reader contract:
+
+| Item | Store | Result | Input | Output | Cost | Latency |
+|---|---|---|---|---|---|---|
+| Heinz Baked Beans 4 x 415g | asda | £3.88 | 7,569 | 179 | $0.00272 | 18.9s |
+| Robinsons Apple & Blackcurrant 1.75L | tesco | £3.75 (Clubcard £2.75) | 11,149 | 274 | $0.00403 | 14.0s |
+| Cadbury Dairy Milk 180g | sainsburys | £2.75 | 10,653 | 134 | $0.00353 | 7.6s |
+| Warburtons Toastie 800g | morrisons | £1.40 | 10,661 | 131 | $0.00353 | 11.4s |
+| Coca-Cola Original 24 x 330ml | amazon | £17.15 | 10,262 | 191 | $0.00356 | 15.4s |
+
+**Average ≈ $0.0035 per lookup, 13.5s, 5/5 answered.** Correct on every item tested,
+including the Clubcard split on Tesco and the right 24x330 variant on Amazon.
+
+Unlike `opencode-go` (flat subscription, `cost` reported as 0), Gemini bills per token and the
+CLI reports the real figure, so this is directly comparable to commercial scraping APIs.
+
+### Trade-offs
+
+- **Cheapest per successful lookup measured so far.** ~$3.50 per 1,000 lookups.
+- **No prompt caching** (`cache_read` is 0 vs 1.1k–8k on other providers), so every call pays
+  full input price.
+- **Capacity is uneven.** `flash-latest` was unavailable at test time; flash-lite answered.
+  A retry/fallback-to-another-model policy is worth having.
+- **Occasional navigation flakiness** on Sainsbury's (`page_unreachable` on a repeat run) — the
+  retailer side, not the model.
+
 ## Reading the table
 
 - **Correct / fixtures** is the headline. 3/4 with the miss being a failure to refuse on the

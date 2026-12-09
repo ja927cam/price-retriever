@@ -103,5 +103,125 @@
       "cost": 0.0
     },
     "wall": 25.8
+  },
+  {
+    "model": "google/gemini-flash-lite-latest",
+    "store": "asda",
+    "product": "Heinz Baked Beans 4 x 415g",
+    "success": true,
+    "price": 3.88,
+    "url": "https://www.asda.com/groceries/product/baked-beans/heinz-baked-beans-4-x-415g/549486",
+    "pricing": {
+      "standard_price": 3.88,
+      "loyalty_price": null,
+      "loyalty_scheme": null,
+      "per_unit_price": "\u00a32.34/kg"
+    },
+    "offer": null,
+    "error": "",
+    "tokens": {
+      "input": 7569,
+      "output": 179,
+      "reasoning": 0,
+      "cache_read": 0,
+      "cost": 0.0027181999999999996
+    },
+    "wall": 18.9
+  },
+  {
+    "model": "google/gemini-flash-lite-latest",
+    "store": "tesco",
+    "product": "Robinsons Apple & Blackcurrant 1.75L Double Concentrate No Added Sugar Squash 1.75L",
+    "success": true,
+    "price": 3.75,
+    "url": "https://www.tesco.com/shop/en-GB/products/268345446",
+    "pricing": {
+      "standard_price": 3.75,
+      "loyalty_price": 2.75,
+      "loyalty_scheme": "Clubcard",
+      "per_unit_price": "\u00a32.14/litre"
+    },
+    "offer": "\u00a32.75 Save 25% Clubcard Price",
+    "error": "",
+    "tokens": {
+      "input": 11149,
+      "output": 274,
+      "reasoning": 0,
+      "cache_read": 0,
+      "cost": 0.0040297
+    },
+    "wall": 14.0
+  },
+  {
+    "model": "google/gemini-flash-lite-latest",
+    "store": "sainsburys",
+    "product": "Cadbury Dairy Milk Chocolate Bar 180g",
+    "success": true,
+    "price": 2.75,
+    "url": "https://www.sainsburys.co.uk/groceries/product/cadbury-dairy-milk-180g-classic-chocolate-bar",
+    "pricing": {
+      "standard_price": 2.75,
+      "loyalty_price": null,
+      "loyalty_scheme": null,
+      "per_unit_price": "\u00a315.28 / kg"
+    },
+    "offer": null,
+    "error": "",
+    "tokens": {
+      "input": 10653,
+      "output": 134,
+      "reasoning": 0,
+      "cache_read": 0,
+      "cost": 0.0035309
+    },
+    "wall": 7.6
+  },
+  {
+    "model": "google/gemini-flash-lite-latest",
+    "store": "morrisons",
+    "product": "Warburtons Toastie White Bread 800g",
+    "success": true,
+    "price": 1.4,
+    "url": "https://groceries.morrisons.com/products/warburtons-white-toastie-bread-800g/102369685",
+    "pricing": {
+      "standard_price": 1.4,
+      "loyalty_price": null,
+      "loyalty_scheme": null,
+      "per_unit_price": "\u00a31.75/kg"
+    },
+    "offer": null,
+    "error": "",
+    "tokens": {
+      "input": 10661,
+      "output": 131,
+      "reasoning": 0,
+      "cache_read": 0,
+      "cost": 0.0035258
+    },
+    "wall": 11.4
+  },
+  {
+    "model": "google/gemini-flash-lite-latest",
+    "store": "amazon",
+    "product": "Coca-Cola Original Taste 24 x 330ml Cans",
+    "success": true,
+    "price": 17.15,
+    "url": "https://www.amazon.co.uk/Coca-Cola-Original-Taste-24-330ml/dp/B00DPKUKPC/ref=sr_1_4",
+    "pricing": {
+      "standard_price": 17.15,
+      "loyalty_price": null,
+      "loyalty_scheme": null,
+      "per_unit_price": "\u00a32.17/l"
+    },
+    "offer": "Save 15% on any 3",
+    "error": "",
+    "tokens": {
+      "input": 10262,
+      "output": 191,
+      "reasoning": 0,
+      "cache_read": 0,
+      "cost": 0.0035561
+    },
+    "wall": 15.4
   }
 ]

@@ -110,6 +110,17 @@ Current behaviour, verified after the refactor:
 The service no longer calls an agent that can fetch anything. If the page cannot be read, the
 request fails with a typed reason and zero token spend.
 
+## Bug found while testing Gemini
+
+The reader could return `{"status":"ok","price":null}` and the service would report
+`success:true` with no price. Validation now treats an "ok" with no numeric price as
+`price_not_found`, and failures always carry a human-readable message even when the model
+supplied none. Both are covered by `validate_result`.
+
+Also corrected a false assumption during review: Sainsbury's £2.75 on a Cadbury 180g bar is
+the **standard** "LOW EVERYDAY PRICE", not a Nectar price. The page was checked before
+treating a model's answer as wrong.
+
 ## Deliberately not verified
 
 - **`docker compose up --build` inside this environment.** The Docker daemon is not running

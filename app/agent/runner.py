@@ -147,6 +147,11 @@ def validate_result(data: dict) -> dict:
         except:
             price = None
             success = False
+    # "ok" without a price is not a success: the product may be present but unpriced
+    if success and price is None:
+        success = False
+        fail_type = fail_type or "price_not_found"
+
     currency = data.get("currency") or "GBP"
     availability = data.get("availability") or "unknown"
     if availability not in ("in_stock", "out_of_stock", "unknown"):
@@ -169,6 +174,9 @@ def validate_result(data: dict) -> dict:
     # normalize price to pricing standard for compat
     if pricing and pricing.get("standard_price") is not None:
         price = pricing["standard_price"]
+
+    if not success and not error:
+        error = FAIL_MESSAGES.get(fail_type or "agent_error", "Could not retrieve a price.")
 
     return {
         "success": success,
