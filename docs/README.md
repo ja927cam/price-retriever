@@ -12,6 +12,7 @@ Start here, then jump to whichever page matches what you are doing.
 | [Models](models.md) | You are choosing a model, or wondering what a run costs in tokens |
 | [Development](development.md) | You are changing code, adding a retailer, or running the benchmark |
 | [Troubleshooting](troubleshooting.md) | Something returned `success:false`, `degraded`, or a wrong price |
+| [Watchlist, digests and UI](watchlist.md) | You want alerts when prices drop, or to manage watches |
 | [Security](security.md) | You are exposing this beyond localhost, or reviewing SSRF/prompt-injection posture |
 | [Verification](verification.md) | You want the evidence: what was tested, what broke, what remains unverified |
 

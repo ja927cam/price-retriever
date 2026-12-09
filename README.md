@@ -48,6 +48,20 @@ Defaults are free-tier only: `google/gemini-3.5-flash-lite`, fallback
 `google/gemini-flash-lite-latest`, provider locked to `google`, and a local limiter at
 15 requests/minute and 500/day. A Google AI Studio key is the only credential needed.
 
+## Watchlist and price alerts
+
+Watch products, set a target price, get one digest email a day listing everything at or below
+target, and manage it all from `GET /ui`. Checks are spread to fit the provider's free budget,
+and a per-page fingerprint cache means an unchanged page costs no tokens.
+
+```bash
+curl -X POST localhost:8000/watch -H 'Content-Type: application/json' \
+  -d '{"product":"Heinz Baked Beans 4 x 415g","store":"amazon","target_price":3.20,"emails":["you@example.com"]}'
+open http://localhost:8000/ui
+```
+
+See [docs/watchlist.md](docs/watchlist.md).
+
 ## Documentation
 
 Full docs live in [`docs/`](docs/README.md):
