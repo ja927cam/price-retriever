@@ -9,6 +9,9 @@ services:
       - OPENCODE_TIMEOUT=${OPENCODE_TIMEOUT:-180}
       - BROWSER_TIMEOUT=${BROWSER_TIMEOUT:-30000}
       - MAX_CONCURRENCY=${MAX_CONCURRENCY:-3}
+      - MODEL_PROVIDERS=${MODEL_PROVIDERS:-google}
+      - RATE_LIMIT_RPM=${RATE_LIMIT_RPM:-15}
+      - RATE_LIMIT_RPD=${RATE_LIMIT_RPD:-500}
     volumes:
       - opencode-config:/home/appuser/.config/opencode
     restart: unless-stopped

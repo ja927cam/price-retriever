@@ -42,6 +42,12 @@ tokens per lookup and behaves differently every run. This service splits the wor
 Result: ~5–11k input tokens per product-store instead of ~50k, deterministic fetching, and a
 model contract you can test offline against fixtures.
 
+## Runs without OpenCode Go
+
+Defaults are free-tier only: `google/gemini-3.5-flash-lite`, fallback
+`google/gemini-flash-lite-latest`, provider locked to `google`, and a local limiter at
+15 requests/minute and 500/day. A Google AI Studio key is the only credential needed.
+
 ## Documentation
 
 Full docs live in [`docs/`](docs/README.md):
@@ -82,6 +88,9 @@ Interactive schema at `/docs`, raw at `/openapi.json`.
 | `OPENCODE_TIMEOUT` | `180` | Agent timeout, seconds |
 | `BROWSER_TIMEOUT` | `30000` | Navigation timeout, ms |
 | `MAX_CONCURRENCY` | `3` | Simultaneous retrievals |
+| `MODEL_PROVIDERS` | `google` | Providers allowed as the active model (guards against spending Go) |
+| `RATE_LIMIT_RPM` | `15` | Local guard for AI Studio's per-minute free limit |
+| `RATE_LIMIT_RPD` | `500` | Local guard for AI Studio's per-day free limit |
 
 ## Project layout
 

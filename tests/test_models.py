@@ -26,18 +26,29 @@ def test_get_current_model():
 def test_set_model_valid():
     with patch("app.api._list_models_sync") as mock:
         from app.schemas import ModelInfo
-        mock.return_value = [ModelInfo(provider="opencode-go", id="deepseek-v4.1-flash", name="deepseek"), ModelInfo(provider="opencode-go", id="gpt-5.6-luna", name="luna")]
-        r = client.put("/model", json={"provider":"opencode-go","model":"gpt-5.6-luna"})
+        mock.return_value = [
+            ModelInfo(provider="google", id="gemini-3.5-flash-lite", name="3.5 flash lite"),
+            ModelInfo(provider="google", id="gemini-flash-lite-latest", name="flash lite latest"),
+        ]
+        r = client.put("/model", json={"provider": "google", "model": "gemini-flash-lite-latest"})
         assert r.status_code == 200
-        assert r.json()["model"] == "gpt-5.6-luna"
-        # restore
-        client.put("/model", json={"provider":"opencode-go","model":"deepseek-v4.1-flash"})
+        assert r.json()["model"] == "gemini-flash-lite-latest"
+        client.put("/model", json={"provider": "google", "model": "gemini-3.5-flash-lite"})
+
+
+def test_set_model_rejects_disallowed_provider():
+    with patch("app.api._list_models_sync") as mock:
+        from app.schemas import ModelInfo
+        mock.return_value = [ModelInfo(provider="opencode-go", id="deepseek-v4.1-flash", name="go")]
+        r = client.put("/model", json={"provider": "opencode-go", "model": "deepseek-v4.1-flash"})
+        assert r.status_code == 400
+
 
 def test_set_model_invalid():
     with patch("app.api._list_models_sync") as mock:
         from app.schemas import ModelInfo
-        mock.return_value = [ModelInfo(provider="opencode-go", id="deepseek-v4.1-flash", name="deepseek")]
-        r = client.put("/model", json={"provider":"openai","model":"nonexistent-model-xyz"})
+        mock.return_value = [ModelInfo(provider="google", id="gemini-3.5-flash-lite", name="lite")]
+        r = client.put("/model", json={"provider":"google","model":"nonexistent-model-xyz"})
         assert r.status_code == 400
 
 def test_auth_list():

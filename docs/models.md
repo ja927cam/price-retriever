@@ -237,6 +237,20 @@ This is the profile for a user who has no OpenCode Go subscription and only a Go
 key. It works: several AI Studio models answer this task, and one is clearly better than the
 rest.
 
+### No Go required — this is the shipped default
+
+The service defaults to this profile. `MODEL_PROVIDERS=google` locks the active model to the
+Google provider, so a stray `PUT /model` cannot start spending an OpenCode Go subscription.
+
+Two guards keep you inside the free tier's 500 requests/day and 15 requests/minute:
+
+- `RATE_LIMIT_RPM=15`, `RATE_LIMIT_RPD=500` — a request that would exceed either budget is
+  refused locally with `failure_type: "rate_limited"` and a retry hint, without calling the
+  provider. Better than burning quota on a guaranteed 429.
+- `MAX_CONCURRENCY=3` — at ~15s per lookup that is 10–12 lookups/min, comfortably under 15.
+
+Note the limiter is in-process: run one worker, or divide the budget across workers.
+
 ### Setup
 
 ```bash
