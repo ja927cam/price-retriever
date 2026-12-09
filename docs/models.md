@@ -198,12 +198,32 @@ Five real items, one store each, current reader contract:
 **Average ≈ $0.0035 per lookup, 13.5s, 5/5 answered.** Correct on every item tested,
 including the Clubcard split on Tesco and the right 24x330 variant on Amazon.
 
-Unlike `opencode-go` (flat subscription, `cost` reported as 0), Gemini bills per token and the
-CLI reports the real figure, so this is directly comparable to commercial scraping APIs.
+### What the dollar figure actually means
+
+That number is **list-price value of the tokens consumed, not necessarily money charged**.
+
+OpenCode ships a price table at `~/.cache/opencode/models.json`; for
+`google/gemini-flash-lite-latest` it holds `input: 0.3`, `output: 2.5`, `cache_read: 0.03`
+(dollars per million tokens). One measured call used 5,539 input and 14 output tokens:
+
+```
+5539 x 0.30 / 1e6 = 0.0016617
+  14 x 2.50 / 1e6 = 0.0000350
+                  = 0.0016967   <- exactly the CLI's reported cost
+```
+
+So `$0.0035` per lookup is arithmetic, not an invoice. Whether you are billed depends on your
+Google plan: on the AI Studio free tier this is $0 while inside quota; on pay-as-you-go it is
+real. The CLI cannot see your billing state, only list prices.
+
+This also means the comparison with `opencode-go` (which reports `0.0` because it is a flat
+subscription) is not a like-for-like money comparison. Use the token counts to compare *work*;
+use list price only as "what this lookup would cost on a metered provider".
 
 ### Trade-offs
 
-- **Cheapest per successful lookup measured so far.** ~$3.50 per 1,000 lookups.
+- **~$3.50 per 1,000 lookups at list price** (~3.5k tokens each), metered only if you are
+  past the free tier. Cheapest *metered* option measured, but compare tokens rather than\  zero-vs-nonzero against the flat-rate providers.
 - **No prompt caching** (`cache_read` is 0 vs 1.1k–8k on other providers), so every call pays
   full input price.
 - **Capacity is uneven.** `flash-latest` was unavailable at test time; flash-lite answered.
