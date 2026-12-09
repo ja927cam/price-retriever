@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from typing import Optional
 
-from app.config import get_current_model, OPENCODE_TIMEOUT, MAX_AGENT_ITERATIONS
+from app.config import get_current_model, OPENCODE_TIMEOUT, MAX_AGENT_ITERATIONS, FALLBACK_MODELS
 
 # Usage of the most recent agent invocation, for cost telemetry and benchmarks.
 LAST_USAGE: dict = {"input": 0, "output": 0, "reasoning": 0, "cache_read": 0, "cost": 0.0}
@@ -223,6 +223,7 @@ async def run_opencode(task_prompt: str, model: Optional[str] = None, timeout: i
         # Extract all text parts
         combined_text = ""
         usage = {"input": 0, "output": 0, "reasoning": 0, "cache_read": 0, "cost": 0.0}
+        provider_error = ""
         for line in out.splitlines():
             line=line.strip()
             if not line:
@@ -231,6 +232,14 @@ async def run_opencode(task_prompt: str, model: Optional[str] = None, timeout: i
                 obj = json.loads(line)
                 if isinstance(obj, dict) and obj.get("type") == "text":
                     combined_text += obj.get("part", {}).get("text","") + "\n"
+                elif isinstance(obj, dict) and obj.get("type") in ("error", "retry"):
+                    err = obj.get("error") or {}
+                    status = err.get("status")
+                    etype = str(err.get("type") or "")
+                    if status == 429 or "free-limit" in etype or "rate" in etype:
+                        provider_error = "rate_limited"
+                    elif not provider_error:
+                        provider_error = f"provider error {status or etype}"[:120]
                 elif isinstance(obj, dict) and obj.get("type") == "step_finish":
                     part = obj.get("part", {}) or {}
                     tok = part.get("tokens", {}) or {}
@@ -268,7 +277,11 @@ async def run_opencode(task_prompt: str, model: Optional[str] = None, timeout: i
         if out.strip():
             return {"success": False, "price": None, "currency": "GBP", "availability": "unknown", "product_url": None, "confidence": 0.0, "price_source": None, "error": f"Could not parse agent JSON. Raw: {out[:800]}"}
 
-        return {"success": False, "price": None, "currency": "GBP", "availability": "unknown", "product_url": None, "confidence": 0.0, "price_source": None, "error": err[:800] or "Empty agent output"}
+        fail_type = "rate_limited" if provider_error == "rate_limited" else "agent_error"
+        return {"success": False, "price": None, "currency": "GBP", "availability": "unknown",
+                "product_url": None, "confidence": 0.0, "price_source": None,
+                "error": err[:400] or provider_error or "Empty agent output",
+                "failure_type": fail_type}
 
     except FileNotFoundError:
         return {"success": False, "price": None, "currency": "GBP", "availability": "unknown", "product_url": None, "confidence": 0.0, "price_source": None, "error": "opencode CLI not found"}
@@ -310,6 +323,7 @@ FAIL_MESSAGES = {
     "ambiguous": "Several possible matches; could not choose safely.",
     "page_unreachable": "Could not load the page.",
     "agent_error": "Page reader failed to return a usable result.",
+    "rate_limited": "Model provider rate limit or quota reached; retry later.",
 }
 
 
@@ -427,6 +441,18 @@ async def retrieve_with_browser(store: str, product: str, url: Optional[str] = N
     }
     payload = json.dumps(data_for_model, indent=1)[:18000]
     result = await run_opencode(PAGE_READER_PROMPT + payload, model=model, timeout=timeout)
+
+    # Try the configured fallback models when the active model is throttled, or when it
+    # conservatively refuses a page that may still hold the answer.
+    retryable_failures = {"rate_limited", "product_not_found", "size_mismatch", "price_not_found"}
+    if not result.get("success") and result.get("failure_type") in retryable_failures:
+        for alt in FALLBACK_MODELS:
+            if alt == model:
+                continue
+            alt_result = await run_opencode(PAGE_READER_PROMPT + payload, model=alt, timeout=timeout)
+            if alt_result.get("success"):
+                result = alt_result
+                break
 
     if not result.get("success"):
         ft = (result.get("failure_type") or "agent_error")

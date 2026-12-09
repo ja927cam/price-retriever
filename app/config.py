@@ -11,6 +11,8 @@ OPENCODE_TIMEOUT = int(os.getenv("OPENCODE_TIMEOUT", "120"))
 BROWSER_TIMEOUT = int(os.getenv("BROWSER_TIMEOUT", "30000"))
 MAX_CONCURRENCY = int(os.getenv("MAX_CONCURRENCY", "3"))
 MAX_AGENT_ITERATIONS = int(os.getenv("MAX_AGENT_ITERATIONS", "15"))
+# Tried in order when the active model reports a rate limit / quota error.
+FALLBACK_MODELS = [m.strip() for m in os.getenv("OPENCODE_FALLBACK_MODELS", "").split(",") if m.strip()]
 
 # Thread-safe model storage
 _model_lock = threading.Lock()

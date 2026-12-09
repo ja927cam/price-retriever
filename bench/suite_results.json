@@ -1,0 +1,381 @@
+{
+  "model": "google/gemini-3.5-flash-lite",
+  "sequential": [
+    {
+      "store": "asda",
+      "product": "Heinz Baked Beans 4 x 415g",
+      "success": true,
+      "price": 3.88,
+      "failure_type": null,
+      "error": "",
+      "pricing": {
+        "standard_price": 3.88,
+        "loyalty_price": null,
+        "loyalty_scheme": null,
+        "per_unit_price": "\u00a32.34/kg"
+      },
+      "url": "https://www.asda.com/groceries/product/baked-beans/heinz-baked-beans-4-x-415g/549486",
+      "tokens": {
+        "input": 3522,
+        "output": 131,
+        "reasoning": 0,
+        "cache_read": 4051,
+        "cost": 0.00150563
+      },
+      "wall": 14.8
+    },
+    {
+      "store": "tesco",
+      "product": "Robinsons Apple & Blackcurrant 1.75L Double Concentrate No Added Sugar Squash 1.75L",
+      "success": true,
+      "price": 3.75,
+      "failure_type": null,
+      "error": "",
+      "pricing": {
+        "standard_price": 3.75,
+        "loyalty_price": 2.75,
+        "loyalty_scheme": "Clubcard",
+        "per_unit_price": "\u00a32.14/litre"
+      },
+      "url": "https://www.tesco.com/shop/en-GB/products/268345446",
+      "tokens": {
+        "input": 3023,
+        "output": 225,
+        "reasoning": 0,
+        "cache_read": 8130,
+        "cost": 0.0017133000000000003
+      },
+      "wall": 16.6
+    },
+    {
+      "store": "sainsburys",
+      "product": "Cadbury Dairy Milk Chocolate Bar 180g",
+      "success": true,
+      "price": 2.75,
+      "failure_type": null,
+      "error": "",
+      "pricing": {
+        "standard_price": 2.75,
+        "loyalty_price": null,
+        "loyalty_scheme": null,
+        "per_unit_price": "\u00a315.28 / kg"
+      },
+      "url": "https://www.sainsburys.co.uk/groceries/product/cadbury-dairy-milk-180g-classic-chocolate-bar",
+      "tokens": {
+        "input": 2530,
+        "output": 129,
+        "reasoning": 0,
+        "cache_read": 8127,
+        "cost": 0.00132531
+      },
+      "wall": 7.2
+    },
+    {
+      "store": "morrisons",
+      "product": "Warburtons Toastie White Bread 800g",
+      "success": true,
+      "price": 1.4,
+      "failure_type": null,
+      "error": "",
+      "pricing": {
+        "standard_price": 1.4,
+        "loyalty_price": null,
+        "loyalty_scheme": null,
+        "per_unit_price": "\u00a31.75/kg"
+      },
+      "url": "https://groceries.morrisons.com/products/warburtons-white-toastie-bread-800g/102369685",
+      "tokens": {
+        "input": 10665,
+        "output": 135,
+        "reasoning": 0,
+        "cache_read": 0,
+        "cost": 0.003537
+      },
+      "wall": 23.5
+    },
+    {
+      "store": "amazon",
+      "product": "Coca-Cola Original Taste 24 x 330ml Cans",
+      "success": true,
+      "price": 17.15,
+      "failure_type": null,
+      "error": "",
+      "pricing": {
+        "standard_price": 17.15,
+        "loyalty_price": null,
+        "loyalty_scheme": null,
+        "per_unit_price": "\u00a32.17/l"
+      },
+      "url": "https://www.amazon.co.uk/Coca-Cola-Original-Taste-24-330ml/dp/B00DPKUKPC/ref=sr_1_5",
+      "tokens": {
+        "input": 10300,
+        "output": 138,
+        "reasoning": 0,
+        "cache_read": 0,
+        "cost": 0.003435
+      },
+      "wall": 12.7
+    },
+    {
+      "store": "asda",
+      "product": "Semi Skimmed Milk 2 Litres",
+      "success": true,
+      "price": 2.08,
+      "failure_type": null,
+      "error": "",
+      "pricing": {
+        "standard_price": 2.08,
+        "loyalty_price": null,
+        "loyalty_scheme": null,
+        "per_unit_price": "\u00a31.04/lt"
+      },
+      "url": "https://www.asda.com/groceries/product/filtered-milk/asda-british-milk-filtered-semi-skimmed-2-litres/7504719",
+      "tokens": {
+        "input": 10542,
+        "output": 300,
+        "reasoning": 0,
+        "cache_read": 4044,
+        "cost": 0.00403392
+      },
+      "wall": 14.8
+    },
+    {
+      "store": "tesco",
+      "product": "Free Range Eggs 6 Pack",
+      "success": true,
+      "price": 1.85,
+      "failure_type": null,
+      "error": "",
+      "pricing": {
+        "standard_price": 1.85,
+        "loyalty_price": null,
+        "loyalty_scheme": null,
+        "per_unit_price": "\u00a30.31/each"
+      },
+      "url": "https://www.tesco.com/shop/en-GB/products/250802613",
+      "tokens": {
+        "input": 12516,
+        "output": 119,
+        "reasoning": 0,
+        "cache_read": 0,
+        "cost": 0.0040523
+      },
+      "wall": 9.4
+    },
+    {
+      "store": "sainsburys",
+      "product": "Bananas Loose",
+      "success": false,
+      "price": null,
+      "failure_type": "price_not_found",
+      "error": "Product found but no price was visible. Loose bananas priced per kg at 95p / kg",
+      "pricing": null,
+      "url": null,
+      "tokens": {
+        "input": 10578,
+        "output": 128,
+        "reasoning": 0,
+        "cache_read": 0,
+        "cost": 0.0034934000000000002
+      },
+      "wall": 8.2
+    },
+    {
+      "store": "morrisons",
+      "product": "British Chicken Breast Fillets 1kg",
+      "success": true,
+      "price": 7.25,
+      "failure_type": null,
+      "error": "",
+      "pricing": {
+        "standard_price": 7.25,
+        "loyalty_price": null,
+        "loyalty_scheme": null,
+        "per_unit_price": "\u00a37.25/kg"
+      },
+      "url": "https://groceries.morrisons.com/products/morrisons-british-chicken-breast-fillets-1kg/108444711",
+      "tokens": {
+        "input": 12795,
+        "output": 131,
+        "reasoning": 0,
+        "cache_read": 0,
+        "cost": 0.004166
+      },
+      "wall": 42.1
+    },
+    {
+      "store": "amazon",
+      "product": "Persil Non Bio Washing Liquid 100 Washes",
+      "success": false,
+      "price": null,
+      "failure_type": "size_mismatch",
+      "error": "Only a different pack size or variant was found. Requested Persil Non Bio Washing Liquid 100 Washes, but only 95 washes,",
+      "pricing": null,
+      "url": null,
+      "tokens": {
+        "input": 10725,
+        "output": 103,
+        "reasoning": 0,
+        "cache_read": 0,
+        "cost": 0.003475
+      },
+      "wall": 31.0
+    },
+    {
+      "store": "tesco",
+      "product": "Hovis Soft White Medium Bread 800g",
+      "success": true,
+      "price": 1.25,
+      "failure_type": null,
+      "error": "",
+      "pricing": {
+        "standard_price": 1.25,
+        "loyalty_price": null,
+        "loyalty_scheme": null,
+        "per_unit_price": "\u00a31.56/kg"
+      },
+      "url": "https://www.tesco.com/shop/en-GB/products/256174499",
+      "tokens": {
+        "input": 11531,
+        "output": 119,
+        "reasoning": 0,
+        "cache_read": 0,
+        "cost": 0.0037568
+      },
+      "wall": 9.4
+    },
+    {
+      "store": "asda",
+      "product": "Fairy Liquid Original 900ml",
+      "success": false,
+      "price": null,
+      "failure_type": "product_not_found",
+      "error": "Product not stocked at this retailer. The requested product Fairy Liquid Original 900ml is not available on this search ",
+      "pricing": null,
+      "url": null,
+      "tokens": {
+        "input": 10605,
+        "output": 102,
+        "reasoning": 0,
+        "cache_read": 0,
+        "cost": 0.0034365
+      },
+      "wall": 14.9
+    }
+  ],
+  "concurrent": {
+    "wall": 26.0,
+    "items": [
+      {
+        "store": "amazon",
+        "product": "Heinz Baked Beans 4 x 415g",
+        "success": true,
+        "price": 3.3,
+        "failure_type": null,
+        "error": "",
+        "pricing": {
+          "standard_price": 3.3,
+          "loyalty_price": null,
+          "loyalty_scheme": null,
+          "per_unit_price": "\u00a31.99/kg"
+        },
+        "url": "https://www.amazon.co.uk/Heinz-Baked-Beans-Tomato-Sauce/dp/B015O5BZDQ/ref=sr_1_2?dib=eyJ2IjoiMSJ9.tmHNk-yCfi439MuIVWmD1s5TuVUl-hbA1gs3KJV00zf-fRLQOZjoJIAwu-rpj1NnlqgPb5F4vojCcqAg6vsmU9U2pw6TDcm5sz9S8V1Uqpu21tHGkcDBz44SfXRnM__ly5N202BhIO9qAm-wqedF-A8pa2seKbEgtArZmHEJtCdQwz90xVk1P9_yiqoxHyt12Ue92ECf2k877zS2ge3YkrgJXj9RITcQqbr676q9z5qd-Fll1KKoNDGRAA8ZU3WmbiCJGXzjOSvUenkc199RgVc5r-8N_QqtSNsKxdgtB2c.Q3gM7B_fDyHkcensijbDLwFsut_SIivYIz12tCD9ELo&dib_tag=se&keywords=Heinz+Baked+Beans+4+x+415g&qid=1796837785&rdc=1&sr=8-2",
+        "tokens": {
+          "input": 10493,
+          "output": 438,
+          "reasoning": 0,
+          "cache_read": 0,
+          "cost": 0.0042429
+        },
+        "wall": 12.9
+      },
+      {
+        "store": "asda",
+        "product": "Heinz Baked Beans 4 x 415g",
+        "success": true,
+        "price": 3.88,
+        "failure_type": null,
+        "error": "",
+        "pricing": {
+          "standard_price": 3.88,
+          "loyalty_price": null,
+          "loyalty_scheme": null,
+          "per_unit_price": "\u00a32.34/kg"
+        },
+        "url": "https://www.asda.com/groceries/product/baked-beans/heinz-baked-beans-4-x-415g/549486",
+        "tokens": {
+          "input": 7573,
+          "output": 131,
+          "reasoning": 0,
+          "cache_read": 0,
+          "cost": 0.0025994
+        },
+        "wall": 16.4
+      },
+      {
+        "store": "tesco",
+        "product": "Heinz Baked Beans 4 x 415g",
+        "success": true,
+        "price": 3.3,
+        "failure_type": null,
+        "error": "",
+        "pricing": {
+          "standard_price": 3.3,
+          "loyalty_price": null,
+          "loyalty_scheme": null,
+          "per_unit_price": "\u00a31.99/kg"
+        },
+        "url": "https://www.tesco.com/shop/en-GB/products/295444806",
+        "tokens": {
+          "input": 11538,
+          "output": 124,
+          "reasoning": 0,
+          "cache_read": 0,
+          "cost": 0.0037714000000000003
+        },
+        "wall": 11.1
+      },
+      {
+        "store": "sainsburys",
+        "product": "Heinz Baked Beans 4 x 415g",
+        "success": false,
+        "price": null,
+        "failure_type": "product_not_found",
+        "error": "Product not stocked at this retailer. The requested product 'Heinz Baked Beans 4 x 415g' is not present in the search re",
+        "pricing": null,
+        "url": null,
+        "tokens": {
+          "input": 10681,
+          "output": 180,
+          "reasoning": 0,
+          "cache_read": 0,
+          "cost": 0.0036542999999999996
+        },
+        "wall": 14.9
+      },
+      {
+        "store": "morrisons",
+        "product": "Heinz Baked Beans 4 x 415g",
+        "success": true,
+        "price": 3.9,
+        "failure_type": null,
+        "error": "",
+        "pricing": {
+          "standard_price": 3.9,
+          "loyalty_price": null,
+          "loyalty_scheme": null,
+          "per_unit_price": "\u00a32.35/kg"
+        },
+        "url": "https://groceries.morrisons.com/products/heinz-baked-beans-4x415g/100369227",
+        "tokens": {
+          "input": 9120,
+          "output": 127,
+          "reasoning": 0,
+          "cache_read": 0,
+          "cost": 0.0030535
+        },
+        "wall": 10.6
+      }
+    ]
+  }
+}

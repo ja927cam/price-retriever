@@ -223,5 +223,225 @@
       "cost": 0.0035561
     },
     "wall": 15.4
+  },
+  {
+    "model": "google/gemini-2.5-flash-lite",
+    "store": "asda",
+    "product": "Heinz Baked Beans 4 x 415g",
+    "success": false,
+    "price": null,
+    "url": null,
+    "pricing": null,
+    "offer": null,
+    "error": "Page reader failed to return a usable result. Could not parse agent JSON. Raw: I am sorry, but I cannot process this request. The provided data appears to be a ",
+    "tokens": {
+      "input": 7422,
+      "output": 41,
+      "reasoning": 0,
+      "cache_read": 0,
+      "cost": 0.0007586
+    },
+    "wall": 14.6
+  },
+  {
+    "model": "google/gemini-2.5-flash-lite",
+    "store": "tesco",
+    "product": "Robinsons Apple & Blackcurrant 1.75L Double Concentrate No Added Sugar Squash 1.75L",
+    "success": false,
+    "price": null,
+    "url": null,
+    "pricing": null,
+    "offer": null,
+    "error": "Only a different pack size or variant was found. The page lists \"Robinsons Double Strength Apple & Blackcurrant Squash 1.75L\" for \u00a33.75, but the requested produ",
+    "tokens": {
+      "input": 10967,
+      "output": 167,
+      "reasoning": 0,
+      "cache_read": 0,
+      "cost": 0.0011635
+    },
+    "wall": 22.1
+  },
+  {
+    "model": "google/gemini-2.5-flash-lite",
+    "store": "sainsburys",
+    "product": "Cadbury Dairy Milk Chocolate Bar 180g",
+    "success": true,
+    "price": 2.75,
+    "url": "https://www.sainsburys.co.uk/groceries/product/cadbury-dairy-milk-180g-classic-chocolate-bar",
+    "pricing": {
+      "standard_price": 2.75,
+      "loyalty_price": null,
+      "loyalty_scheme": null,
+      "per_unit_price": "\u00a315.28 / kg"
+    },
+    "offer": null,
+    "error": "",
+    "tokens": {
+      "input": 4781,
+      "output": 151,
+      "reasoning": 0,
+      "cache_read": 5934,
+      "cost": 0.00059784
+    },
+    "wall": 14.8
+  },
+  {
+    "model": "google/gemini-2.5-flash-lite",
+    "store": "morrisons",
+    "product": "Warburtons Toastie White Bread 800g",
+    "success": false,
+    "price": null,
+    "url": null,
+    "pricing": null,
+    "offer": null,
+    "error": "Several possible matches; could not choose safely. Multiple products match the brand and size. The page lists: 'Warburtons White Toastie Bread 800g' for \u00a31.40, ",
+    "tokens": {
+      "input": 4584,
+      "output": 205,
+      "reasoning": 0,
+      "cache_read": 5930,
+      "cost": 0.0005997
+    },
+    "wall": 10.5
+  },
+  {
+    "model": "google/gemini-2.5-flash-lite",
+    "store": "amazon",
+    "product": "Coca-Cola Original Taste 24 x 330ml Cans",
+    "success": false,
+    "price": null,
+    "url": null,
+    "pricing": null,
+    "offer": null,
+    "error": "Page reader failed to return a usable result. Could not parse agent JSON. Raw: {\"type\":\"step_start\",\"timestamp\":1796837392678,\"sessionID\":\"ses_da4253f8cffeUOmQY",
+    "tokens": {
+      "input": 0,
+      "output": 0,
+      "reasoning": 0,
+      "cache_read": 0,
+      "cost": 0.0
+    },
+    "wall": 12.8
+  },
+  {
+    "model": "google/gemini-3.5-flash-lite",
+    "store": "asda",
+    "product": "Heinz Baked Beans 4 x 415g",
+    "success": true,
+    "price": 3.88,
+    "url": "https://www.asda.com/groceries/product/baked-beans/heinz-baked-beans-4-x-415g/549486",
+    "pricing": {
+      "standard_price": 3.88,
+      "loyalty_price": null,
+      "loyalty_scheme": null,
+      "per_unit_price": "\u00a32.34/kg"
+    },
+    "offer": null,
+    "error": "",
+    "tokens": {
+      "input": 7573,
+      "output": 189,
+      "reasoning": 0,
+      "cache_read": 0,
+      "cost": 0.0027444
+    },
+    "wall": 14.5
+  },
+  {
+    "model": "google/gemini-3.5-flash-lite",
+    "store": "tesco",
+    "product": "Robinsons Apple & Blackcurrant 1.75L Double Concentrate No Added Sugar Squash 1.75L",
+    "success": true,
+    "price": 3.75,
+    "url": "https://www.tesco.com/shop/en-GB/products/268345446",
+    "pricing": {
+      "standard_price": 3.75,
+      "loyalty_price": 2.75,
+      "loyalty_scheme": "Clubcard",
+      "per_unit_price": "\u00a32.14/litre"
+    },
+    "offer": "\u00a32.75 Save 25% Clubcard Price\n\n(\u00a31.57/litre)\n\nOffer valid for delivery from 04/11/2026 until 04/01/2027",
+    "error": "",
+    "tokens": {
+      "input": 11153,
+      "output": 319,
+      "reasoning": 0,
+      "cache_read": 0,
+      "cost": 0.004143399999999999
+    },
+    "wall": 12.1
+  },
+  {
+    "model": "google/gemini-3.5-flash-lite",
+    "store": "sainsburys",
+    "product": "Cadbury Dairy Milk Chocolate Bar 180g",
+    "success": true,
+    "price": 2.75,
+    "url": "https://www.sainsburys.co.uk/groceries/product/cadbury-dairy-milk-180g-classic-chocolate-bar",
+    "pricing": {
+      "standard_price": 2.75,
+      "loyalty_price": null,
+      "loyalty_scheme": null,
+      "per_unit_price": "\u00a315.28 / kg"
+    },
+    "offer": null,
+    "error": "",
+    "tokens": {
+      "input": 10657,
+      "output": 129,
+      "reasoning": 0,
+      "cache_read": 0,
+      "cost": 0.0035196
+    },
+    "wall": 8.4
+  },
+  {
+    "model": "google/gemini-3.5-flash-lite",
+    "store": "morrisons",
+    "product": "Warburtons Toastie White Bread 800g",
+    "success": true,
+    "price": 1.4,
+    "url": "https://groceries.morrisons.com/products/warburtons-white-toastie-bread-800g/102369685",
+    "pricing": {
+      "standard_price": 1.4,
+      "loyalty_price": null,
+      "loyalty_scheme": null,
+      "per_unit_price": "\u00a31.75/kg"
+    },
+    "offer": null,
+    "error": "",
+    "tokens": {
+      "input": 10665,
+      "output": 134,
+      "reasoning": 0,
+      "cache_read": 0,
+      "cost": 0.0035345
+    },
+    "wall": 17.1
+  },
+  {
+    "model": "google/gemini-3.5-flash-lite",
+    "store": "amazon",
+    "product": "Coca-Cola Original Taste 24 x 330ml Cans",
+    "success": true,
+    "price": 17.15,
+    "url": "https://www.amazon.co.uk/Coca-Cola-Original-Taste-24-330ml/dp/B00DPKUKPC/ref=sr_1_4",
+    "pricing": {
+      "standard_price": 17.15,
+      "loyalty_price": null,
+      "loyalty_scheme": null,
+      "per_unit_price": "\u00a32.17/l"
+    },
+    "offer": "Save 15% on any 3",
+    "error": "",
+    "tokens": {
+      "input": 11419,
+      "output": 191,
+      "reasoning": 0,
+      "cache_read": 0,
+      "cost": 0.0039032
+    },
+    "wall": 17.1
   }
 ]

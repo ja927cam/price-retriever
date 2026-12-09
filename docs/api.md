@@ -107,6 +107,7 @@ business outcome, not a transport failure:
 | `price_not_found` | Product present, no price visible | Retry later; price may be loading or hidden |
 | `ambiguous` | Several plausible matches | Disambiguate by passing an exact `url` |
 | `page_unreachable` | Navigation failed entirely | Retry; treat as transport failure |
+| `rate_limited` | Provider quota or rate limit hit (common on free tiers) | Retry later, or configure `OPENCODE_FALLBACK_MODELS` |
 | `agent_error` | Model returned nothing usable or timed out | Retry; if persistent, switch model |
 
 ```json

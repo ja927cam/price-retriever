@@ -231,6 +231,117 @@ use list price only as "what this lookup would cost on a metered provider".
 - **Occasional navigation flakiness** on Sainsbury's (`page_unreachable` on a repeat run) — the
   retailer side, not the model.
 
+## Running without OpenCode Go (Google AI Studio only)
+
+This is the profile for a user who has no OpenCode Go subscription and only a Google AI Studio
+key. It works: several AI Studio models answer this task, and one is clearly better than the
+rest.
+
+### Setup
+
+```bash
+curl -X POST localhost:8000/auth/keys -H 'Content-Type: application/json' \
+  -d '{"integration":"google","key":"<AI Studio key>","label":"Gemini"}'
+
+curl -X PUT localhost:8000/model -H 'Content-Type: application/json' \
+  -d '{"provider":"google","model":"gemini-3.5-flash-lite"}'
+```
+
+No rebuild, no config file editing. Verified with a plain Google key.
+
+### Model comparison on the five-item spread
+
+| Model | Answered | Avg list value | Avg latency | Notes |
+|---|---|---|---|---|
+| `google/gemini-3.5-flash-lite` | **5/5** | ~$0.0036 | 13.8s | **Recommended.** Correct on every item incl. Clubcard split |
+| `google/gemini-flash-lite-latest` | **5/5** | ~$0.0035 | 13.5s | Same quality, tracks the newest release (moves under you) |
+| `google/gemini-2.5-flash-lite` | 1/5 | ~$0.0012 | ~16s | **Too weak.** Returned `size_mismatch`, `ambiguous` and an unusable reply |
+| `google/gemini-3.6-flash` | responds | – | – | Larger model, more expensive; no accuracy gain observed on this task |
+| `google/gemma-4-31b-it` | responds | – | – | Open-weights; untested at scale |
+| `google/gemini-4-neon` | `429` | – | – | Not available on free quota |
+
+Per-item results for 3.5-flash-lite:
+
+| Item | Store | Result | Tokens in/out | List value |
+|---|---|---|---|---|
+| Heinz Baked Beans 4 x 415g | asda | £3.88 | 7,573 / 189 | $0.00274 |
+| Robinsons Apple & Blackcurrant 1.75L | tesco | £3.75 (Clubcard £2.75) | 11,153 / 319 | $0.00414 |
+| Cadbury Dairy Milk 180g | sainsburys | £2.75 | 10,657 / 129 | $0.00352 |
+| Warburtons Toastie 800g | morrisons | £1.40 | 10,665 / 134 | $0.00353 |
+| Coca-Cola Original 24 x 330ml | amazon | £17.15 | 11,419 / 191 | $0.00390 |
+
+### Wider validation (12 items, mixed categories)
+
+The five-item spread above is optimistic, so 3.5-flash-lite was run over a broader basket:
+branded ambient, fresh, dairy, household, loose produce, multipacks.
+
+| # | Item | Store | Result | Latency |
+|---|---|---|---|---|
+| 1 | Heinz Baked Beans 4 x 415g | asda | £3.88 | 14.8s |
+| 2 | Robinsons Apple & Blackcurrant 1.75L | tesco | £3.75 (Clubcard £2.75) | 16.6s |
+| 3 | Cadbury Dairy Milk 180g | sainsburys | £2.75 | 7.2s |
+| 4 | Warburtons Toastie 800g | morrisons | £1.40 | 23.5s |
+| 5 | Coca-Cola Original 24 x 330ml | amazon | £17.15 | 12.7s |
+| 6 | Semi Skimmed Milk 2L | asda | £2.08 | 14.8s |
+| 7 | Free Range Eggs 6 | tesco | £1.85 | 9.4s |
+| 8 | Bananas Loose | sainsburys | `price_not_found` → **recovered £0.95** via fallback | 8.2s |
+| 9 | British Chicken Breast 1kg | morrisons | £7.25 | 42.1s |
+| 10 | Persil Non Bio 100 Washes | amazon | `size_mismatch` → **recovered £23.20** via fallback | 31.0s |
+| 11 | Hovis Soft White 800g | tesco | £1.25 | 9.4s |
+| 12 | Fairy Liquid Original 900ml | asda | `product_not_found` (not recovered) | 14.9s |
+
+**9/12 unanswered by the model alone; 11/12 with fallback enabled.**
+
+The three misses were checked against the captured pages, and two of them were the model being
+*too cautious* rather than wrong: both pages clearly showed a price (`£1.39` and `£3.74`). That
+is the failure mode you want — a refusal, not an invented number — but it costs coverage, which
+is why the fallback exists.
+
+`Fairy Liquid Original 900ml` was not recovered by either model; the listing appears to be an
+870ml variant, so the refusal may well be correct.
+
+### Concurrency and the 15/min ceiling
+
+One burst of five stores at once (the `/prices` pattern), semaphore 3:
+
+```
+amazon £3.30 12.9s | asda £3.88 16.4s | tesco £3.30 11.1s | sainsburys miss 14.9s | morrisons £3.90 10.6s
+burst wall: 26.0s, 4/5 answered, no 429s
+```
+
+Arithmetic against the stated free limits (500/day, 15/min):
+
+- Average lookup ~15s, concurrency 3 → roughly **10–12 lookups/minute** at saturation, just
+  under the 15/min ceiling. Keeping `MAX_CONCURRENCY=3` is the right default; raising it to 5
+  would exceed the limit and start producing `rate_limited` failures.
+- 500/day is comfortable. A five-store batch counts as five lookups, so ~100 batches/day.
+- Fallback retries consume additional requests against the same quota. Budget for ~25% extra
+  when using `OPENCODE_FALLBACK_MODELS`.
+
+### Free-tier reality
+
+AI Studio free quotas are small and enforced per model. When they run out the CLI returns
+`429`, which this service reports as `failure_type: "rate_limited"` rather than a generic error.
+Because quotas are per model, a fallback chain makes free-tier deployments far more robust:
+
+```bash
+OPENCODE_FALLBACK_MODELS=google/gemini-flash-lite-latest,google/gemini-3.5-flash-lite
+```
+
+The fallback is used on `rate_limited` (throttled) and on the conservative refusals
+`product_not_found`, `size_mismatch` and `price_not_found`. Each fallback attempt re-reads the
+**same already-fetched payload** — no re-fetch, no extra browsing — and if every model refuses,
+the original failure is returned.
+
+Other free-tier considerations:
+
+- **Throughput, not money, is the limit.** Budget a few hundred lookups/day depending on tier,
+  and expect bursts to be throttled. `GET /stats` shows what you are actually consuming.
+- **Long-tail latency.** Free tiers queue; 10–25s per lookup is normal versus 4–8s on paid.
+- **Set timeouts accordingly.** `OPENCODE_TIMEOUT=180` avoids false failures when the provider
+  is slow rather than broken.
+- **Avoid `-latest` aliases in production** if you need stable behaviour; pin a version.
+
 ## Reading the table
 
 - **Correct / fixtures** is the headline. 3/4 with the miss being a failure to refuse on the

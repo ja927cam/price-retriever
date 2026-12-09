@@ -1,0 +1,24 @@
+== sequential: 12 items, model google/gemini-3.5-flash-lite
+  asda        OK  £3.88 14.8s 
+  tesco       OK  £3.75 16.6s 
+  sainsburys  OK  £2.75 7.2s 
+  morrisons   OK  £1.4 23.5s 
+  amazon      OK  £17.15 12.7s 
+  asda        OK  £2.08 14.8s 
+  tesco       OK  £1.85 9.4s 
+  sainsburys  MISS £None 8.2s price_not_found
+  morrisons   OK  £7.25 42.1s 
+  amazon      MISS £None 31.0s size_mismatch
+  tesco       OK  £1.25 9.4s 
+  asda        MISS £None 14.9s product_not_found
+  -> 9/12 answered
+
+== concurrent: 5 stores at once, semaphore 3
+  amazon      OK  £3.3 12.9s 
+  asda        OK  £3.88 16.4s 
+  tesco       OK  £3.3 11.1s 
+  sainsburys  MISS £None 14.9s product_not_found
+  morrisons   OK  £3.9 10.6s 
+  -> burst wall 26.0s, 4/5 answered
+
+wrote /home/james/Work/price-retriever/bench/suite_results.json
