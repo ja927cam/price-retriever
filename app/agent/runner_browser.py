@@ -7,13 +7,18 @@ from typing import Optional
 from app.browser.chromium import get_manager
 from app.retailers import get_retailer
 
+# Retailers behind Akamai have rejected the Chromium fingerprint from this network while
+# accepting Firefox. Keep the mapping explicit rather than retrying blindly.
+FIREFOX_STORES = {"tesco", "sainsburys"}
+
 async def fetch_via_browser(store: str, product: str, url: Optional[str] = None, timeout: int = 30000) -> dict:
     retailer = get_retailer(store)
     manager = get_manager()
     context = None
     page = None
     try:
-        context = await manager.new_context()
+        engine = "firefox" if store in FIREFOX_STORES else "chromium"
+        context = await manager.new_context(engine=engine)
         page = await context.new_page()
 
         target = url

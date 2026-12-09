@@ -23,8 +23,8 @@ WORKDIR /app
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt \
-    && playwright install --with-deps chromium \
-    && playwright install chromium
+    && playwright install --with-deps chromium firefox \
+    && playwright install chromium firefox
 
 COPY app ./app
 

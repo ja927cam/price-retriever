@@ -100,7 +100,9 @@ Current behaviour, verified after the refactor:
 |---|---|
 | ASDA, real product | `success:true`, £3.88, real product URL, `failure_type:null` |
 | ASDA, made-up variant | `success:false`, `failure_type:size_mismatch`, note explains only the standard pack exists |
-| Tesco, blocked by Akamai | `success:false`, `failure_type:page_blocked`, **no model call made** |
+| Tesco, Chromium | `403 Access Denied` on search page, product page and JSON endpoints |
+| Tesco, Firefox | 200, prices render, Clubcard captured — now the default engine for Tesco |
+| Sainsbury's, Firefox | 200, prices render, Nectar captured — now the default engine |
 | Prompt | 2,392 chars, no retailer list, no browsing guidance, no tool instructions |
 | Tools offered | none — invocation is `opencode run --model X --format json <prompt>` |
 | Data handed over | `page.text`, `page.html` (fallback only), `prices`, `offers`, `unit_price`, `tiles`, `json_ld` |

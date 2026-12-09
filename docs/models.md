@@ -144,6 +144,9 @@ Takeaways:
 
 - **Successful lookup ≈ 6–8.5k input / ~200 output tokens.** That is the whole cost; no
   per-call fee is charged on Go.
+- **Tesco and Sainsbury's now succeed via Firefox**, so they cost the same tokens as any
+  other store instead of failing; their latency is a little higher (browser start-up plus a
+  slower page).
 - **Blocked pages cost zero tokens.** The service detects the block before calling a model,
   so a retailer that refuses you is fast and free to fail.
 - **Rough quota arithmetic:** at ~7.5k input tokens per lookup, a 1M-token daily allowance is

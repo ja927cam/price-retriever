@@ -305,6 +305,17 @@ FAIL_MESSAGES = {
 }
 
 
+def shorten_query(product: str) -> str:
+    """Brand + variant + size, dropping filler words, for a second search attempt."""
+    words = [w for w in product.replace(",", " ").split() if w.lower() not in
+             {"double", "concentrate", "no", "added", "sugar", "the", "and", "&"}]
+    sizes = [w for w in product.split() if any(ch.isdigit() for ch in w)]
+    head = words[:3]
+    if sizes and sizes[-1] not in head:
+        head.append(sizes[-1])
+    return " ".join(head) if head else product
+
+
 def _fail(fail_type: str, note: str = "", **extra) -> dict:
     msg = FAIL_MESSAGES.get(fail_type, FAIL_MESSAGES["agent_error"])
     if note:
@@ -367,10 +378,13 @@ async def retrieve_with_browser(store: str, product: str, url: Optional[str] = N
     """
     from app.agent.runner_browser import fetch_via_browser
 
-    try:
-        browser_data = await fetch_via_browser(store, product, url)
-    except Exception as e:
-        return _fail("page_unreachable", f"{type(e).__name__}: {e}"[:200])
+    async def attempt(query: str):
+        try:
+            return await fetch_via_browser(store, query, url)
+        except Exception as e:
+            return {"error": f"{type(e).__name__}: {e}"[:200]}
+
+    browser_data = await attempt(product)
 
     if not browser_data:
         return _fail("page_unreachable", "No page data returned.")
@@ -407,10 +421,37 @@ async def retrieve_with_browser(store: str, product: str, url: Optional[str] = N
     result = await run_opencode(PAGE_READER_PROMPT + payload, model=model, timeout=timeout)
 
     if not result.get("success"):
-        return _fail(
-            (result.get("failure_type") or "agent_error"),
-            (result.get("note") or result.get("error") or "")[:200],
-        )
+        ft = (result.get("failure_type") or "agent_error")
+        retryable = {"product_not_found", "page_not_product", "size_mismatch"}
+        tighter = shorten_query(product)
+        if ft in retryable and not url and tighter.lower() != product.lower():
+            browser_retry = await attempt(tighter)
+            if browser_retry.get("error") or browser_retry.get("is_blocked"):
+                return _fail(ft, (result.get("note") or result.get("error") or "")[:200])
+            payload2 = json.dumps({
+                "store": store, "requested_product": product,
+                "page": {
+                    "url": browser_retry.get("product_link") or browser_retry.get("final_url"),
+                    "title": (browser_retry.get("title") or "")[:200],
+                    "product_name": browser_retry.get("product_name"),
+                    "text": (browser_retry.get("text_snippet") or "")[:6000],
+                    "html": None if len(browser_retry.get("text_snippet") or "") > 200 else (browser_retry.get("html_snippet") or "")[:2500],
+                    "json_ld": browser_retry.get("json_ld"),
+                    "prices": browser_retry.get("price_candidates"),
+                    "offers": browser_retry.get("offer_texts"),
+                    "unit_price": browser_retry.get("per_unit"),
+                    "availability_hint": browser_retry.get("availability_hint"),
+                    "tiles": browser_retry.get("search_tiles"),
+                },
+            }, indent=1)[:18000]
+            retry_result = await run_opencode(PAGE_READER_PROMPT + payload2, model=model, timeout=timeout)
+            if retry_result.get("success"):
+                browser_data = browser_retry
+                result = retry_result
+            else:
+                return _fail(ft, (result.get("note") or result.get("error") or "")[:200])
+        else:
+            return _fail(ft, (result.get("note") or result.get("error") or "")[:200])
 
     product_link = browser_data.get("product_link")
     url = result.get("product_url") or ""

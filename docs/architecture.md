@@ -55,6 +55,27 @@ JSON document rather than a live browsing session.
 6. The CLI's JSONL output is parsed, the model's JSON is validated and normalised
    (`success`, numbers coerced, offer quantities inferred), and returned.
 
+## Browser engines
+
+Chromium is the default. Tesco and Sainsbury's sit behind Akamai, which accepted Firefox from
+this network while rejecting Chromium's fingerprint with `403 Access Denied` on every path,
+including their JSON endpoints. So the engine is chosen per retailer:
+
+```python
+FIREFOX_STORES = {"tesco", "sainsburys"}
+```
+
+Both browsers are installed in the image (`playwright install chromium firefox`). This is a
+fingerprint/egress issue, not a selector issue: with Firefox the same search pages render
+prices normally, and loyalty pricing (Clubcard/Nectar) is captured as before.
+
+## Self-handled recovery
+
+When a search-based lookup fails with `product_not_found`, `size_mismatch` or
+`page_not_product`, the service retries once by itself with a tightened query (brand +
+variant + size, filler words dropped) before reporting the failure. That is the "we handle it
+ourselves" branch of the fail-type contract; nothing is delegated back to the model's tooling.
+
 ## The reader contract
 
 The model is a page reader, not an agent. It receives one captured page and returns one JSON
