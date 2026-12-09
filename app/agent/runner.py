@@ -516,24 +516,22 @@ def cache_key(url: str, store: str = "") -> str:
 
 
 def page_fingerprint(browser_data: dict) -> str:
-    """Stable identity of a page's pricing signals.
+    """Identity of a page based only on the facts we would report.
 
-    Uses the distinct set of prices and purchase methods rather than raw text, because layout
-    noise (carousels, delivery dates, duplicate nodes) changes between loads even when the
-    offer has not.
+    Built from the product title, the headline price and the purchase methods. Deliberately
+    ignores the raw candidate list and body text, which vary between loads (carousels, "1k+
+    bought", delivery dates, duplicate DOM nodes) even when the offer is unchanged.
     """
     import hashlib
-    seen = set()
+    headline = ""
     for c in (browser_data.get("price_candidates") or []):
-        for m in re.finditer(r"£\s*([0-9]+\.[0-9]{2})", str(c.get("text") or "")):
-            seen.add(m.group(1))
-    prices = sorted(seen)
+        m = re.search(r"£\s*([0-9]+\.[0-9]{2})", str(c.get("text") or ""))
+        if m:
+            headline = m.group(1)
+            break
     options = sorted(f"{o.get('method')}:{o.get('price')}" for o in (browser_data.get("buying_options") or []))
-    blob = "|".join([
-        str(browser_data.get("title") or "")[:120],
-        ",".join(prices),
-        ",".join(options),
-    ])
+    title = str(browser_data.get("title") or "")[:120]
+    blob = "|".join([title, headline, ",".join(options)])
     return hashlib.sha256(blob.encode("utf-8", "ignore")).hexdigest()
 
 
@@ -718,7 +716,7 @@ async def retrieve_with_browser(store: str, product: str, url: Optional[str] = N
 
     if cache_put and result.get("success"):
         try:
-            fp = page_fingerprint(browser_data)
+            fp = fingerprint          # the fingerprint of the page this answer came from
             keys = {cache_url} if cache_url else set()
             extra = cache_key(result.get("product_url") or "", store)
             if extra:
