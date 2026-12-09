@@ -13,7 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         curl gnupg ca-certificates git \
     && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
     && apt-get install -y nodejs \
-    && npm install -g opencode-ai@latest \
+    && npm install -g @opencode/cli@2.5.0 \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
