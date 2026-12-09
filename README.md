@@ -77,8 +77,9 @@ Interactive schema at `/docs`, raw at `/openapi.json`.
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `OPENCODE_MODEL` | `opencode-go/deepseek-v4.1-flash` | Initial active model |
-| `OPENCODE_TIMEOUT` | `120` | Agent timeout, seconds |
+| `OPENCODE_MODEL` | `google/gemini-3.5-flash-lite` | Active model (Google AI Studio key required) |
+| `OPENCODE_FALLBACK_MODELS` | `google/gemini-flash-lite-latest` | Tried when throttled or when the reader conservatively refuses |
+| `OPENCODE_TIMEOUT` | `180` | Agent timeout, seconds |
 | `BROWSER_TIMEOUT` | `30000` | Navigation timeout, ms |
 | `MAX_CONCURRENCY` | `3` | Simultaneous retrievals |
 

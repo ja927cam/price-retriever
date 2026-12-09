@@ -32,8 +32,9 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - OPENCODE_MODEL=${OPENCODE_MODEL:-opencode-go/deepseek-v4.1-flash}
-      - OPENCODE_TIMEOUT=${OPENCODE_TIMEOUT:-120}
+      - OPENCODE_MODEL=${OPENCODE_MODEL:-google/gemini-3.5-flash-lite}
+      - OPENCODE_FALLBACK_MODELS=${OPENCODE_FALLBACK_MODELS:-google/gemini-flash-lite-latest}
+      - OPENCODE_TIMEOUT=${OPENCODE_TIMEOUT:-180}
       - BROWSER_TIMEOUT=${BROWSER_TIMEOUT:-30000}
       - MAX_CONCURRENCY=${MAX_CONCURRENCY:-3}
     volumes:
@@ -59,8 +60,9 @@ rebuilds. It does **not** persist browser state — contexts are per-request and
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `OPENCODE_MODEL` | `opencode-go/deepseek-v4.1-flash` | Initial active model (`provider/model[#variant]`) |
-| `OPENCODE_TIMEOUT` | `120` | Seconds before an agent invocation is killed |
+| `OPENCODE_MODEL` | `google/gemini-3.5-flash-lite` | Active model (`provider/model[#variant]`). Needs a Google AI Studio key unless overridden |
+| `OPENCODE_FALLBACK_MODELS` | `google/gemini-flash-lite-latest` | Comma-separated backups used on throttle or conservative refusal |
+| `OPENCODE_TIMEOUT` | `180` | Seconds before an agent invocation is killed |
 | `BROWSER_TIMEOUT` | `30000` | Playwright navigation timeout, milliseconds |
 | `MAX_CONCURRENCY` | `3` | Simultaneous retrievals/browser contexts |
 | `OPENCODE_CONFIG_DIR` | `~/.config/opencode` | Where credentials are read from |
@@ -112,16 +114,27 @@ about credentials, re-check the auth step above.
 
 ## Choosing an initial model
 
-The initial model comes from `OPENCODE_MODEL`, so it is set at deploy time and can be
-changed at runtime with `PUT /model` without touching the container.
+The shipped default is `google/gemini-3.5-flash-lite`, because it is the configuration that
+works with **no OpenCode Go subscription** — only a Google AI Studio key. If you do have Go,
+override it at deploy time:
+
+```yaml
+environment:
+  - OPENCODE_MODEL=opencode-go/deepseek-v4.1-flash
+  - OPENCODE_FALLBACK_MODELS=
+```
+
+Runtime switching needs neither, and is the recommended way to A/B a model:
 
 ```bash
 curl -X PUT http://localhost:8000/model \
   -H 'Content-Type: application/json' \
-  -d '{"provider":"opencode","model":"deepseek-v4.1-flash-free"}'
+  -d '{"provider":"opencode-go","model":"deepseek-v4.1-flash"}'
 ```
 
-See `docs/models.md` for measured behaviour and token cost per model before picking one.
+The active model lives in a process-wide variable seeded from `OPENCODE_MODEL`, and every
+retrieval snapshots it before starting, so a switch never changes the model mid-request.
+See `docs/models.md` for measured accuracy, latency and cost per model.
 
 ## Resource sizing
 

@@ -5,14 +5,16 @@ from pathlib import Path
 
 SUPPORTED_STORES = {"amazon", "asda", "tesco", "sainsburys", "morrisons"}
 
-DEFAULT_MODEL = os.getenv("OPENCODE_MODEL", "opencode-go/deepseek-v4.1-flash")
+DEFAULT_MODEL = os.getenv("OPENCODE_MODEL", "google/gemini-3.5-flash-lite")
 OPENCODE_CONFIG_DIR = Path(os.getenv("OPENCODE_CONFIG_DIR", str(Path.home() / ".config" / "opencode")))
 OPENCODE_TIMEOUT = int(os.getenv("OPENCODE_TIMEOUT", "120"))
 BROWSER_TIMEOUT = int(os.getenv("BROWSER_TIMEOUT", "30000"))
 MAX_CONCURRENCY = int(os.getenv("MAX_CONCURRENCY", "3"))
 MAX_AGENT_ITERATIONS = int(os.getenv("MAX_AGENT_ITERATIONS", "15"))
 # Tried in order when the active model reports a rate limit / quota error.
-FALLBACK_MODELS = [m.strip() for m in os.getenv("OPENCODE_FALLBACK_MODELS", "").split(",") if m.strip()]
+FALLBACK_MODELS = [m.strip() for m in os.getenv(
+    "OPENCODE_FALLBACK_MODELS", "google/gemini-flash-lite-latest"
+).split(",") if m.strip()]
 
 # Thread-safe model storage
 _model_lock = threading.Lock()
