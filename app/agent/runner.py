@@ -502,6 +502,41 @@ def pick_amazon_listing(product: str, tiles: list) -> dict | None:
     return best if best_score > 0 else None
 
 
+def cache_key(url: str, store: str = "") -> str:
+    """Stable identity for a product page.
+
+    Search-result URLs carry rotating ref/query noise, so an Amazon page is keyed by its ASIN.
+    Everything else falls back to the canonical product URL.
+    """
+    url = url or ""
+    m = re.search(r"/dp/([A-Z0-9]{10})", url) or re.search(r"/gp/product/([A-Z0-9]{10})", url)
+    if m:
+        return f"amazon:{m.group(1)}"
+    return url.split("?")[0].rstrip("/")
+
+
+def page_fingerprint(browser_data: dict) -> str:
+    """Stable identity of a page's pricing signals.
+
+    Uses the distinct set of prices and purchase methods rather than raw text, because layout
+    noise (carousels, delivery dates, duplicate nodes) changes between loads even when the
+    offer has not.
+    """
+    import hashlib
+    seen = set()
+    for c in (browser_data.get("price_candidates") or []):
+        for m in re.finditer(r"£\s*([0-9]+\.[0-9]{2})", str(c.get("text") or "")):
+            seen.add(m.group(1))
+    prices = sorted(seen)
+    options = sorted(f"{o.get('method')}:{o.get('price')}" for o in (browser_data.get("buying_options") or []))
+    blob = "|".join([
+        str(browser_data.get("title") or "")[:120],
+        ",".join(prices),
+        ",".join(options),
+    ])
+    return hashlib.sha256(blob.encode("utf-8", "ignore")).hexdigest()
+
+
 def _page_payload(store: str, product: str, browser_data: dict) -> str:
     page_text = browser_data.get("text_snippet") or ""
     return json.dumps({
@@ -532,7 +567,8 @@ def _page_payload(store: str, product: str, browser_data: dict) -> str:
 
 async def retrieve_with_browser(store: str, product: str, url: Optional[str] = None,
                                 model: Optional[str] = None,
-                                timeout: int = OPENCODE_TIMEOUT) -> dict:
+                                timeout: int = OPENCODE_TIMEOUT,
+                                cache_get=None, cache_put=None) -> dict:
     """Fetch the page ourselves, then let the model read only that data.
 
     The model never browses. If the page cannot be fetched or is blocked we fail here and
@@ -547,6 +583,7 @@ async def retrieve_with_browser(store: str, product: str, url: Optional[str] = N
             return {"error": f"{type(e).__name__}: {e}"[:200]}
 
     browser_data = await attempt(product)
+
 
     # Amazon: resolve the exact listing deterministically, then read that item page only.
     # One model call, on the page that actually states the price and the ways to buy.
@@ -574,6 +611,24 @@ async def retrieve_with_browser(store: str, product: str, url: Optional[str] = N
         return _fail("page_blocked")
 
     # Only what the reader needs. HTML is a small fallback for pages with no readable text.
+    # Cache: if the page is exactly what we read last time, reuse that answer and skip the model.
+    cache_url = cache_key(
+        (result_url_hint := (browser_data.get("product_link") or browser_data.get("final_url") or "")),
+        store,
+    )
+    fingerprint = page_fingerprint(browser_data)
+    if cache_get and cache_url:
+        try:
+            hit = cache_get(cache_url)
+        except Exception:
+            hit = None
+        if os.getenv("CACHE_DEBUG"):
+            print("CACHE", cache_url, "stored", (hit or {}).get("fingerprint", "none")[:12], "computed", fingerprint[:12])
+        if hit and hit.get("fingerprint") == fingerprint:
+            cached = dict(hit["result"])
+            cached["price_source"] = "cache"
+            return cached
+
     payload = _page_payload(store, product, browser_data)
 
     result = await run_opencode(PAGE_READER_PROMPT + payload, model=model, timeout=timeout)
@@ -660,6 +715,19 @@ async def retrieve_with_browser(store: str, product: str, url: Optional[str] = N
                       (isinstance(o.get("price"), (int, float)) and
                        0.3 * base <= o["price"] <= 3.0 * base)}
         result["buying_options"] = list(merged.values())
+
+    if cache_put and result.get("success"):
+        try:
+            fp = page_fingerprint(browser_data)
+            keys = {cache_url} if cache_url else set()
+            extra = cache_key(result.get("product_url") or "", store)
+            if extra:
+                keys.add(extra)
+            for k in keys:                    # write under both identities so the next read hits
+                if k:
+                    cache_put(k, fp, result)
+        except Exception:
+            pass
 
     # Derive the headline offer from the observed ways to buy: a cheaper subscription or
     # bundle is a real offer, and beats a text-only voucher.

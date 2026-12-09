@@ -18,6 +18,8 @@ from app.schemas import (
 from app.config import (get_current_model, set_current_model, parse_model, SUPPORTED_STORES,
                         MODEL_PROVIDERS, RATE_LIMIT_RPM, RATE_LIMIT_RPD, model_allowed)
 from app.limiter import FreeTierLimiter
+from app import store, scheduler
+from app.schemas import WatchRequest, WatchUpdate, WatchOut, NotificationOut
 from app.retailers import get_retailer, is_allowed_url, ALLOWED_DOMAINS
 from app.agent.runner import retrieve_with_browser
 from app.browser.chromium import get_manager
@@ -372,3 +374,66 @@ async def get_stats(days: int = None, all: bool = False, models: bool = False, f
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+# --- Watchlist -------------------------------------------------------------
+
+@router.post("/watch", response_model=WatchOut, status_code=201)
+async def create_watch(req: WatchRequest):
+    """Watch a product and email the listed addresses when it drops to the target price."""
+    return store.add_watch(req.product, req.store, req.target_price, req.emails, req.url)
+
+
+@router.get("/watches", response_model=list[WatchOut])
+async def list_watches(active_only: bool = False):
+    return store.list_watches(active_only=active_only)
+
+
+@router.get("/watch/{watch_id}", response_model=WatchOut)
+async def get_watch(watch_id: int):
+    w = store.get_watch(watch_id)
+    if not w:
+        raise HTTPException(status_code=404, detail="Watch not found")
+    return w
+
+
+@router.patch("/watch/{watch_id}", response_model=WatchOut)
+async def update_watch(watch_id: int, req: WatchUpdate):
+    fields = {k: v for k, v in req.model_dump().items() if v is not None}
+    w = store.update_watch(watch_id, **fields)
+    if not w:
+        raise HTTPException(status_code=404, detail="Watch not found")
+    return w
+
+
+@router.delete("/watch/{watch_id}")
+async def delete_watch(watch_id: int):
+    if not store.delete_watch(watch_id):
+        raise HTTPException(status_code=404, detail="Watch not found")
+    return {"success": True, "deleted": watch_id}
+
+
+@router.post("/watch/{watch_id}/check")
+async def check_watch_now(watch_id: int):
+    """Run one check immediately (still bounded by the shared rate limiter)."""
+    w = store.get_watch(watch_id)
+    if not w:
+        raise HTTPException(status_code=404, detail="Watch not found")
+    return await scheduler.check_watch(w)
+
+
+@router.get("/notifications", response_model=list[NotificationOut])
+async def get_notifications(limit: int = 50):
+    return store.list_notifications(limit=min(limit, 200))
+
+
+@router.post("/digest/run")
+async def run_digest(force: bool = True):
+    """Send the digest now (same email the 05:00 job sends). Useful for testing."""
+    return await scheduler.send_digest(force=force)
+
+
+@router.get("/watches/status")
+async def watch_status():
+    """Scheduler state: how often each watch is checked, and the last pass."""
+    return {**scheduler.status(), **store.cache_stats()}

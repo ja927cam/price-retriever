@@ -12,9 +12,22 @@ services:
       - MODEL_PROVIDERS=${MODEL_PROVIDERS:-google}
       - RATE_LIMIT_RPM=${RATE_LIMIT_RPM:-15}
       - RATE_LIMIT_RPD=${RATE_LIMIT_RPD:-500}
+      - DATA_DIR=/data
+      - SCHEDULER_ENABLED=${SCHEDULER_ENABLED:-1}
+      - WATCH_MIN_INTERVAL=${WATCH_MIN_INTERVAL:-300}
+      - ALERT_COOLDOWN=${ALERT_COOLDOWN:-86400}
+      # email alerts (SMTP; leave blank to disable sending)
+      - MAIL_HOST=${MAIL_HOST:-}
+      - MAIL_PORT=${MAIL_PORT:-587}
+      - MAIL_USER=${MAIL_USER:-}
+      - MAIL_PASSWORD=${MAIL_PASSWORD:-}
+      - MAIL_FROM=${MAIL_FROM:-}
+      - MAIL_TLS=${MAIL_TLS:-starttls}
     volumes:
       - opencode-config:/home/appuser/.config/opencode
+      - watch-data:/data
     restart: unless-stopped
 
 volumes:
   opencode-config:
+  watch-data:

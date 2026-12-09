@@ -153,3 +153,73 @@ class AuthAddResponse(BaseModel):
     success: bool
     id: Optional[str] = None
     message: str
+
+
+class WatchRequest(BaseModel):
+    product: str = Field(..., min_length=1, description="Product description to watch")
+    store: str = Field(..., description="Retailer identifier")
+    target_price: float = Field(..., gt=0, description="Alert when the price is at or below this")
+    emails: list[str] = Field(..., min_length=1, description="Where to send alerts")
+    url: Optional[str] = Field(None, description="Known product URL, if any")
+
+    @field_validator("store")
+    @classmethod
+    def _store(cls, v):
+        v = v.lower().strip()
+        if v not in SUPPORTED_STORES:
+            raise ValueError(f"Unsupported store '{v}'")
+        return v
+
+    @field_validator("product")
+    @classmethod
+    def _product(cls, v):
+        if not v.strip():
+            raise ValueError("product must not be empty")
+        return v.strip()
+
+    @field_validator("emails")
+    @classmethod
+    def _emails(cls, v):
+        cleaned = [e.strip() for e in v if e and e.strip()]
+        if not cleaned:
+            raise ValueError("at least one email required")
+        for e in cleaned:
+            if "@" not in e or e.startswith("@") or e.endswith("@"):
+                raise ValueError(f"invalid email: {e}")
+        return cleaned
+
+
+class WatchUpdate(BaseModel):
+    target_price: Optional[float] = Field(None, gt=0)
+    emails: Optional[list[str]] = None
+    active: Optional[bool] = None
+
+
+class NotificationOut(BaseModel):
+    id: int
+    watch_id: int
+    product: str
+    store: str
+    price: float
+    target_price: float
+    emails: list[str]
+    sent_at: int
+    ok: bool
+    detail: Optional[str] = None
+
+
+class WatchOut(BaseModel):
+    id: int
+    product: str
+    store: str
+    target_price: float
+    emails: list[str]
+    url: Optional[str] = None
+    active: bool
+    created_at: int
+    last_checked_at: Optional[int] = None
+    last_price: Optional[float] = None
+    last_status: Optional[str] = None
+    last_error: Optional[str] = None
+    last_notified_price: Optional[float] = None
+    last_notified_at: Optional[int] = None
