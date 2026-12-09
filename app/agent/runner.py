@@ -66,7 +66,8 @@ def _parse_offer(data: dict) -> Optional[dict]:
         return None
     desc = data.get("description")
     typ = (data.get("type") or "other").lower().strip()
-    if typ not in ("none","loyalty","multibuy","bundle","bogof","bogo","freebie","discount","other"):
+    if typ not in ("none","loyalty","multibuy","bundle","bogof","bogo","freebie","discount",
+                   "subscribe_save","other"):
         typ = "other"
     if typ == "none" and not desc:
         return None
@@ -94,6 +95,9 @@ def _parse_offer(data: dict) -> Optional[dict]:
         try: eff = round(bundle / req, 4)
         except: eff = None
     loyalty_only = bool(data.get("loyalty_only", False))
+    recurring = bool(data.get("recurring", False))
+    if typ == "subscribe_save":
+        recurring = True
     # loyalty type automatically implies loyalty_only
     if typ == "loyalty":
         loyalty_only = True
@@ -106,6 +110,7 @@ def _parse_offer(data: dict) -> Optional[dict]:
         "bundle_price": bundle,
         "effective_unit_price": eff,
         "loyalty_only": loyalty_only,
+        "recurring": recurring,
     }
 
 def _parse_pricing(data: dict, price_fallback: Optional[float]) -> Optional[dict]:
@@ -171,14 +176,42 @@ def validate_result(data: dict) -> dict:
     price_source = data.get("price_source")
     error = data.get("error")
     pricing = _parse_pricing(data.get("pricing"), price if success else None)
-    offer_raw = data.get("offer")
-    offer = _parse_offer(offer_raw) if isinstance(offer_raw, dict) else None
+    # Newer contract returns every promotion; older/simpler replies return one.
+    offers = []
+    raw_list = data.get("offers")
+    if isinstance(raw_list, list):
+        offers = [o for o in (_parse_offer(x) for x in raw_list[:3] if isinstance(x, dict)) if o]
+    single = data.get("offer")
+    if isinstance(single, dict):
+        parsed = _parse_offer(single)
+        if parsed and not offers:
+            offers = [parsed]
+
+    def _rank(o: dict) -> tuple:
+        # a promotion that states a price beats one that only describes a discount
+        return (o.get("bundle_price") is not None, o.get("required_quantity") or 0)
+
+    offer = max(offers, key=_rank) if offers else None
     # if success but no pricing, synthesize
     if success and not pricing and price is not None:
         pricing = {"standard_price": price, "loyalty_price": None, "loyalty_scheme": None, "per_unit_price": None}
     # normalize price to pricing standard for compat
     if pricing and pricing.get("standard_price") is not None:
         price = pricing["standard_price"]
+
+    raw_options = data.get("buying_options")
+    buying_options = []
+    if isinstance(raw_options, list):
+        for o in raw_options[:6]:
+            if not isinstance(o, dict):
+                continue
+            try:
+                opt_price = float(o.get("price"))
+            except (TypeError, ValueError):
+                continue
+            method = str(o.get("method") or "other").strip().lower().replace(" ", "_")
+            buying_options.append({"method": method, "price": opt_price,
+                                   "unit": (str(o["unit"]) if o.get("unit") else None)})
 
     if not success and not error:
         error = FAIL_MESSAGES.get(fail_type or "agent_error", "Could not retrieve a price.")
@@ -196,6 +229,7 @@ def validate_result(data: dict) -> dict:
         "offer": offer if success else None,
         "failure_type": None if success else (fail_type or "agent_error"),
         "note": note,
+        "buying_options": buying_options if success else [],
     }
 
 async def run_opencode(task_prompt: str, model: Optional[str] = None, timeout: int = OPENCODE_TIMEOUT) -> dict:
@@ -303,12 +337,15 @@ PAGE_READER_PROMPT = """You read ONE captured retailer web page and report what 
 
 Rules:
 - Use ONLY the DATA below. Do not fetch anything yourself, do not search, do not use tools, and do not use outside knowledge of shops or prices.
+- requested_equivalence, when present, tells you the total quantity asked for. Treat a listing
+  named "N pack", "N x SIZE" or the same total weight as the same product; a wrapper like
+  "(Pack of 2)" or "(Pack of 12)" around it is a different, larger bundle - do not accept it.
 - Match the requested product on brand, variant/flavour and pack size. 1L and 1.75L are different products; "Pack of 4" of an item is not the same as a single pack. If the page lists several results, pick the one that matches.
 - Report only that product's price. Ignore delivery charges, minimum spend banners, recommendations and ads.
 - If the page cannot answer, do not guess: return status "fail" with the fail_type that fits and a short note.
 
 OUTPUT (JSON only, no prose, no markdown):
-{"status":"ok","fail_type":null,"price":number|null,"currency":"GBP","availability":"in_stock"|"out_of_stock"|"unknown","product_url":string|null,"confidence":0.0-1.0,"price_source":"json-ld"|"html"|"text"|"tile","pricing":{"standard_price":number|null,"loyalty_price":number|null,"loyalty_scheme":string|null,"per_unit_price":string|null},"offer":{"description":string,"type":"loyalty"|"multibuy"|"bundle"|"bogof"|"discount"|"other","required_quantity":number|null,"paid_quantity":number|null,"free_quantity":number|null,"bundle_price":number|null,"effective_unit_price":number|null,"loyalty_only":true|false}|null,"note":string|null}
+{"status":"ok","fail_type":null,"price":number|null,"currency":"GBP","availability":"in_stock"|"out_of_stock"|"unknown","product_url":string|null,"confidence":0.0-1.0,"price_source":"json-ld"|"html"|"text"|"tile","buying_options":[{"method":string,"price":number,"unit":string|null}],"pricing":{"standard_price":number|null,"loyalty_price":number|null,"loyalty_scheme":string|null,"per_unit_price":string|null},"offers":[{"description":string,"type":"loyalty"|"multibuy"|"bundle"|"bogof"|"discount"|"subscribe_save"|"other","required_quantity":number|null,"paid_quantity":number|null,"free_quantity":number|null,"bundle_price":number|null,"effective_unit_price":number|null,"loyalty_only":true|false,"recurring":true|false}],"note":string|null}
 
 fail_type is one of:
 - "product_not_found" - the product is not on this page / not stocked
@@ -320,7 +357,15 @@ fail_type is one of:
 
 Pricing: standard_price is what any shopper pays for one unit. loyalty_price plus loyalty_scheme (Clubcard, Nectar, Morrisons More) only if the page shows a card price; never report a loyalty price as the standard price. per_unit_price is the unit price text as shown. price equals pricing.standard_price.
 
-Offer: description verbatim. "Any 2 for £3" -> required_quantity 2, bundle_price 3.00. "3 for 2" -> required 3, paid 2, free 1. "Buy 1 get 1 free" -> required 2, paid 1, free 1. Loyalty-only price -> type "loyalty", loyalty_only true. No offer -> null.
+Offer: description verbatim. "Any 2 for £3" -> required_quantity 2, bundle_price 3.00. "3 for 2" -> required 3, paid 2, free 1. "Buy 1 get 1 free" -> required 2, paid 1, free 1.
+
+Subscription pricing (Amazon "Subscribe & Save") IS an offer: type "subscribe_save", recurring true, the subscription price in bundle_price, while pricing.standard_price stays the one-off price. Pages often show it as "Subscribe & Save £3.14 (£2.51/100 ml)".
+
+List EVERY promotion you can see in "offers" (0 to 3), most price-relevant first: a subscription price, a bundle or multibuy price, a card price, then text-only coupons. Do not drop the subscription price because a voucher is also shown. If there is no promotion, return an empty list. "3 for 2" -> required 3, paid 2, free 1. "Buy 1 get 1 free" -> required 2, paid 1, free 1. Loyalty-only price -> type "loyalty", loyalty_only true. No offer -> null.
+
+Buying options: list every way the item page offers to buy it, each with its price, in "buying_options": "one_time_purchase", "subscribe_and_save" (Amazon Subscribe & Save, recurring), "amazon_fresh", "other_seller", "multibuy". Use the prices exactly as shown on the item page. price/pricing.standard_price is the one-time purchase price.
+
+If a buying option is cheaper than the one-time price, also describe it in "offer": for Subscribe & Save use type "subscribe_save", recurring true, bundle_price equals the subscription price. For a bundle or multibuy use bundle_price and required_quantity. If there is only the one-time price, "offer" is null.
 
 DATA:
 """
@@ -390,15 +435,99 @@ def _normalise_reader_output(data: dict, browser_data: dict) -> dict:
         return _fail("price_not_found", (data.get("note") or "")[:200])
 
     product_link = browser_data.get("product_link")
-    url = result.get("product_url") or ""
-    if product_link and (not url or "/search" in url or "/s?k=" in url):
+    got_url = result.get("product_url") or ""
+    if product_link and (not got_url or "/search" in got_url or "/s?k=" in got_url):
         result["product_url"] = product_link
     if not result.get("product_url"):
         final = browser_data.get("final_url") or ""
         if "/product/" in final or "/dp/" in final or "/products/" in final:
             result["product_url"] = final
     result["failure_type"] = None
+
     return result
+
+
+
+def size_equivalence(product: str) -> str | None:
+    """Express "4 x 415g" as a total, so a page labelled "4 pack" or "1.66 kg" is recognisable."""
+    m = re.search(r"(\d+)\s*(?:x|×)\s*(\d+(?:\.\d+)?)\s*(g|kg|ml|l)\b", product, re.I)
+    if not m:
+        return None
+    count, size, unit = int(m.group(1)), float(m.group(2)), m.group(3).lower()
+    total = count * size
+    total_str = f"{total:g} {unit}"
+    if unit == "g":
+        total_str += f" = {total / 1000:.2f} kg"
+    if unit == "ml":
+        total_str += f" = {total / 1000:.2f} L"
+    return f"{count} x {size:g} {unit} = {total_str} in total. A listing named '{count} pack', '{count} x {size:g} {unit}' or '{total_str.split(' = ')[1] if ' = ' in total_str else total_str}' is the SAME product."
+
+
+
+def pick_amazon_listing(product: str, tiles: list) -> dict | None:
+    """Choose the listing matching the requested brand, size and pack count.
+
+    Deterministic on purpose: this only decides WHICH page to open. The price and the ways to
+    buy are read from that item page by the model.
+    """
+    if not tiles:
+        return None
+    key = product.lower()
+    brand = key.split()[0]
+    size_m = re.search(r"(\d+(?:\.\d+)?)\s*(g|kg|ml|l)\b", key)
+    size = size_m.group(0).replace(" ", "") if size_m else None
+    count_m = re.search(r"(\d+)\s*(?:x|×)\s*\d", key)
+    count = int(count_m.group(1)) if count_m else None
+
+    best, best_score = None, -99
+    for tile in tiles:
+        title = (tile.get("title") or "").lower()
+        if brand and brand not in title:
+            continue
+        score = 0
+        if size and size in title.replace(" ", ""):
+            score += 5
+        inner = re.search(r"(\d+)\s*(?:x|×)\s*\d", title)
+        pack_of = re.search(r"pack of\s*(\d+)", title)
+        effective = (int(inner.group(1)) * int(pack_of.group(1))) if (inner and pack_of) else (int(inner.group(1)) if inner else None)
+        if count:
+            if effective == count:
+                score += 6
+            elif effective:
+                score -= 9
+        elif pack_of:
+            score -= 8
+        if score > best_score:
+            best, best_score = tile, score
+    return best if best_score > 0 else None
+
+
+def _page_payload(store: str, product: str, browser_data: dict) -> str:
+    page_text = browser_data.get("text_snippet") or ""
+    return json.dumps({
+        "store": store,
+        "requested_product": product,
+        "requested_equivalence": size_equivalence(product),
+        "page": {
+            "url": browser_data.get("product_link") or browser_data.get("final_url"),
+            "title": (browser_data.get("title") or "")[:200],
+            "product_name": browser_data.get("product_name"),
+            "text": page_text[:6000],
+            "html": None if len(page_text) > 200 else (browser_data.get("html_snippet") or "")[:2500],
+            "json_ld": browser_data.get("json_ld"),
+            "prices": browser_data.get("price_candidates"),
+            "offers": [
+                o for o in (browser_data.get("offer_texts") or [])
+                if "£" in o or any(k in o.lower() for k in
+                    ("subscribe", "save", "for £", "clubcard", "nectar", "more", "voucher", "free"))
+            ][:5],
+            "unit_price": browser_data.get("per_unit"),
+            "price_contexts": browser_data.get("price_contexts"),
+            "buying_options_seen": browser_data.get("buying_options"),
+            "availability_hint": browser_data.get("availability_hint"),
+            "tiles": browser_data.get("search_tiles"),
+        },
+    }, indent=1)[:18000]
 
 
 async def retrieve_with_browser(store: str, product: str, url: Optional[str] = None,
@@ -419,6 +548,18 @@ async def retrieve_with_browser(store: str, product: str, url: Optional[str] = N
 
     browser_data = await attempt(product)
 
+    # Amazon: resolve the exact listing deterministically, then read that item page only.
+    # One model call, on the page that actually states the price and the ways to buy.
+    if store == "amazon" and not url and browser_data.get("search_tiles"):
+        pick = pick_amazon_listing(product, browser_data["search_tiles"])
+        if pick and pick.get("url"):
+            try:
+                detail = await fetch_via_browser(store, product, pick["url"])
+                if not detail.get("error") and not detail.get("is_blocked"):
+                    browser_data = detail
+            except Exception:
+                pass
+
     if not browser_data:
         return _fail("page_unreachable", "No page data returned.")
 
@@ -433,24 +574,8 @@ async def retrieve_with_browser(store: str, product: str, url: Optional[str] = N
         return _fail("page_blocked")
 
     # Only what the reader needs. HTML is a small fallback for pages with no readable text.
-    data_for_model = {
-        "store": store,
-        "requested_product": product,
-        "page": {
-            "url": browser_data.get("product_link") or browser_data.get("final_url"),
-            "title": title[:200],
-            "product_name": browser_data.get("product_name"),
-            "text": page_text[:6000],
-            "html": None if len(page_text) > 200 else (browser_data.get("html_snippet") or "")[:2500],
-            "json_ld": browser_data.get("json_ld"),
-            "prices": browser_data.get("price_candidates"),
-            "offers": browser_data.get("offer_texts"),
-            "unit_price": browser_data.get("per_unit"),
-            "availability_hint": browser_data.get("availability_hint"),
-            "tiles": browser_data.get("search_tiles"),
-        },
-    }
-    payload = json.dumps(data_for_model, indent=1)[:18000]
+    payload = _page_payload(store, product, browser_data)
+
     result = await run_opencode(PAGE_READER_PROMPT + payload, model=model, timeout=timeout)
 
     # Try the configured fallback models when the active model is throttled, or when it
@@ -507,6 +632,46 @@ async def retrieve_with_browser(store: str, product: str, url: Optional[str] = N
         if "/product/" in final or "/dp/" in final or "/products/" in final:
             result["product_url"] = final
     result["failure_type"] = None
+
+    # Options come from the item page itself. Re-read it here so this does not depend on which
+    # page the answer came from (listing, retry, or item page).
+    if result.get("success") and store == "amazon":
+        chosen = result.get("product_url") or ""
+        if "/dp/" in chosen:
+            try:
+                fresh = await fetch_via_browser(store, product, chosen)
+                if not fresh.get("error"):
+                    browser_data = fresh
+            except Exception:
+                pass
+
+    merged = {o.get("method"): o for o in (result.get("buying_options") or [])}
+    for o in (browser_data.get("buying_options") or []):
+        method = o.get("method")
+        if method and method not in merged:
+            merged[method] = {"method": method, "price": o.get("price"), "unit": o.get("unit")}
+    if result.get("success") and merged:
+        result["buying_options"] = list(merged.values())
+
+    # Derive the headline offer from the observed ways to buy: a cheaper subscription or
+    # bundle is a real offer, and beats a text-only voucher.
+    if result.get("success"):
+        opts = {o.get("method"): o for o in (result.get("buying_options") or [])}
+        one_time = (opts.get("one_time_purchase") or {}).get("price") or result.get("price")
+        sns = (opts.get("subscribe_and_save") or {}).get("price")
+        if sns and one_time and sns < one_time:
+            result["offer"] = {
+                "description": f"Subscribe & Save £{sns:.2f}",
+                "type": "subscribe_save",
+                "required_quantity": 1,
+                "paid_quantity": None,
+                "free_quantity": None,
+                "bundle_price": float(sns),
+                "effective_unit_price": float(sns),
+                "loyalty_only": False,
+                "recurring": True,
+            }
+
     return result
 
 

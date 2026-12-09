@@ -110,6 +110,60 @@ handles loyalty can offer "£2.75 with Clubcard" and knows it is conditional.
 `"3 for 2"` becomes `type: bogof`, `required_quantity: 3`, `paid_quantity: 2`,
 `free_quantity: 1`, `bundle_price: 4.00` (two units at £2), `effective_unit_price: 1.3333`.
 
+## `buying_options` — every way to buy, with its price
+
+A single `offer` cannot represent an Amazon product page, which lists several purchase methods
+at once. `buying_options` is a list, read from the item page:
+
+```json
+"buying_options": [
+  {"method": "one_time_purchase", "price": 3.49, "unit": "£2.79 /100 ml"},
+  {"method": "subscribe_and_save", "price": 3.14, "unit": "£2.51 /100 ml"},
+  {"method": "amazon_fresh", "price": 3.49, "unit": null},
+  {"method": "other_seller", "price": 3.49, "unit": null}
+]
+```
+
+| Method | Meaning |
+|---|---|
+| `one_time_purchase` | The normal price for one unit — also `price` / `pricing.standard_price` |
+| `subscribe_and_save` | Recurring subscription price (Amazon S&S). Cheaper because it recurs |
+| `amazon_fresh` | Amazon Fresh price when offered |
+| `other_seller` | A marketplace/third-party offer shown on the page |
+| `multibuy` | Supermarket multi-buy (e.g. any 2 for £3) |
+
+`price` always stays the one-time price. A cheaper subscription is described in `offer`
+(`type: subscribe_save`, `recurring: true`, `bundle_price` = subscription price) and listed in
+`buying_options`; it never replaces the standard price.
+
+### Where these numbers come from
+
+The item page, always. Amazon's search listing shows a price but not the purchase methods, and
+different pack sizes of the same product sit side by side on the listing (a `4 x 415g`, a
+`Pack of 2` and a `Pack of 12` all appear). So the flow is:
+
+1. Search the retailer, collect result tiles (title, price, URL).
+2. Pick the tile matching the requested brand, size and pack count — `4 x 415g` matches a
+   `4 pack` or `1.66 kg`, and explicitly not a `(Pack of 2)` wrapper.
+3. Open that product page and read the price and every purchase method from it.
+
+The purchase-method blocks are `#buybox` (one-time), `#snsAccordionRowMiddle` (Subscribe &
+Save) and the seller/Fresh blocks. The S&S accordion is not always in the initial DOM, so it is
+awaited and scrolled into view before extraction — without that, S&S is missed roughly half the
+time.
+
+### Size equivalence
+
+`requested_equivalence` is computed server-side and handed to the reader, because shoppers and
+sites describe the same pack differently:
+
+```
+4 x 415g = 1660 g = 1.66 kg in total
+```
+
+That is why a page titled "No Added Sugar Beanz 4 pack, 1.66 kg" correctly satisfies a request
+for "Heinz Baked Beans 4 x 415g", while "4 x 415g (Pack of 2)" does not.
+
 ## Deliberate omissions
 
 - No delivery charges. Ever. They are not part of the product's price.

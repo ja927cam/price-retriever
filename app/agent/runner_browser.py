@@ -2,6 +2,7 @@
 Playwright handles Cloudflare/JS, opencode just reenacts a human verifying the product - minimal tokens."""
 import asyncio
 import json
+import re
 import urllib.parse
 from typing import Optional
 from app.browser.chromium import get_manager
@@ -24,7 +25,6 @@ async def fetch_via_browser(store: str, product: str, url: Optional[str] = None,
         target = url
         if not target:
             search_product = product
-            import re
             for pack in re.findall(r'\d+\.?\d*\s*(?:L|ml|g|kg)', product, flags=re.I):
                 if product.lower().count(pack.lower()) > 1:
                     parts = product.split(pack)
@@ -69,6 +69,20 @@ async def fetch_via_browser(store: str, product: str, url: Optional[str] = None,
             await page.wait_for_load_state("networkidle", timeout=5000)
         except:
             pass
+
+        # Amazon renders "Subscribe & Save" in an accordion that is not always in the initial
+        # DOM. Wait for it briefly and scroll it into view so the purchase options are complete.
+        if store == "amazon" and "/dp/" in page.url:
+            try:
+                await page.wait_for_selector('#snsAccordionRowMiddle, #snsAccordionRow, [id*="sns"]', timeout=4000)
+            except Exception:
+                pass
+            try:
+                el = await page.query_selector('#snsAccordionRowMiddle, #snsAccordionRow, [id*="sns"]')
+                if el:
+                    await el.scroll_into_view_if_needed(timeout=2000)
+            except Exception:
+                pass
 
         is_search = False
         try:
@@ -289,17 +303,34 @@ async def fetch_via_browser(store: str, product: str, url: Optional[str] = None,
         try:
             text_snip = await page.evaluate(r"""() => {
                 const clean = s => (s || '').replace(/\n{3,}/g, '\n\n').trim();
-                const main = document.querySelector('main, [role=main], #main-content, #content, #main') || document.body;
                 const body = clean(document.body.innerText);
-                let focus = clean(main.innerText);
-                const t = document.querySelector('h1, [data-auto-id="pdp-product-title"], #productTitle, [data-testid*="product-name"]');
-                if (t) {
-                    let el = t;
-                    for (let i = 0; i < 4 && el.parentElement; i++) el = el.parentElement;
-                    const around = clean(el.innerText || '');
-                    if (around.length > 200) focus = around + '\n...\n' + focus;
+
+                // Find the product container and read that FIRST, so navigation menus,
+                // carousels and footer links cannot crowd out the price and offer text.
+                const titleEl = document.querySelector(
+                    '#productTitle, #title, h1[data-testid*="product"], h1, [data-auto-id="pdp-product-title"]'
+                );
+                let region = null;
+                if (titleEl) {
+                    region = titleEl.closest('#centerCol, #ppd, #dp-container, #dp, [data-testid*="product-page"], main, article');
+                    if (!region) {
+                        region = titleEl.parentElement ? titleEl.parentElement.parentElement : null;
+                    }
                 }
-                return (focus + '\n\n--- full page text ---\n' + body).slice(0, 12000);
+                let head = region ? clean(region.innerText) : '';
+
+                // Amazon keeps the buy box and Subscribe & Save outside #centerCol.
+                const buybox = document.querySelector('#buybox, #rightCol, #desktop_buybox, [data-feature-name="buybox"]');
+                if (buybox) {
+                    const bx = clean(buybox.innerText);
+                    if (bx && !head.includes(bx.slice(0, 60))) head += '\n[buy box]\n' + bx;
+                }
+
+                if (head.length < 200) {
+                    const main = document.querySelector('main, [role=main], #main-content, #content');
+                    head = main ? clean(main.innerText) : body;
+                }
+                return (head + '\n\n--- page ---\n' + body).slice(0, 12000);
             }""")
         except Exception:
             text_snip = ""
@@ -315,6 +346,68 @@ async def fetch_via_browser(store: str, product: str, url: Optional[str] = None,
         except:
             html_snip = ""
 
+        # Subscription pricing is a first-class offer, but models routinely skip it in noisy
+        # product text. Extract it deterministically so it cannot be lost.
+        # Evidence, not conclusions: every price-like string with its surrounding label, so the
+        # reader can see "Subscribe & Save £3.14" as a labelled fact rather than hunting for it.
+        price_contexts = []
+        try:
+            for m in re.finditer(r"£\s*[0-9]+\.[0-9]{2}", text_snip):
+                start = max(0, m.start() - 70)
+                ctx = " ".join(text_snip[start:m.end() + 40].split())
+                if ctx not in price_contexts:
+                    price_contexts.append(ctx[:150])
+                if len(price_contexts) >= 8:
+                    break
+        except Exception:
+            price_contexts = []
+
+        # Buying options: every way to obtain the item, with its price. Read from the item
+        # page's purchase blocks rather than inferring from prose.
+        buying_options = []
+        try:
+            buying_options = await page.evaluate(r"""() => {
+                const clean = s => (s || '').replace(/\s+/g, ' ').trim();
+                const price = t => {
+                    const m = t.match(/£\s*([0-9]+\.[0-9]{2})/);
+                    return m ? parseFloat(m[1]) : null;
+                };
+                const seen = new Set(), out = [];
+                const push = (method, text) => {
+                    const p = price(text);
+                    if (!p || seen.has(method)) return;
+                    seen.add(method);
+                    const unit = (text.match(/\(\s*£\s*[0-9]+\.[0-9]{2}\s*\/[^)]+\)/) || [''])[0];
+                    out.push({method, price: p, unit: unit.replace(/[()]/g, '').trim() || null, text: clean(text).slice(0, 140)});
+                };
+                const blocks = [
+                    ['one_time_purchase', '#buybox, #corePriceDisplay_desktop_feature_div, #newAccordionRowMiddle'],
+                    ['subscribe_and_save', '#snsAccordionRowMiddle, [id*="sns"], [id*="subscribeAndSave"], [data-csa-c-content-id*="sns"]'],
+                    ['amazon_fresh', '#freshIncentive, [id*="freshIncentive"], [data-csa-c-content-id*="fresh"]'],
+                    ['other_seller', '#olpLinkWidget_feature_div, #aod-offer, [data-csa-c-content-id*="aod"], #aod-offer-list'],
+                ];
+                for (const [method, sel] of blocks) {
+                    for (const el of document.querySelectorAll(sel)) {
+                        const txt = clean(el.innerText);
+                        if (txt) { push(method, txt); break; }
+                    }
+                }
+                // anything else priced and clearly a purchase method
+                if (out.length < 3) {
+                    for (const el of document.querySelectorAll('div, section, li')) {
+                        const txt = clean(el.innerText);
+                        if (txt.length < 12 || txt.length > 200) continue;
+                        if (!/£\s*[0-9]+\.[0-9]{2}/.test(txt)) continue;
+                        if (/subscribe & save/i.test(txt)) push('subscribe_and_save', txt);
+                        else if (/amazon fresh|\bfresh\b/i.test(txt)) push('amazon_fresh', txt);
+                        else if (/one-time purchase|one time purchase/i.test(txt)) push('one_time_purchase', txt);
+                    }
+                }
+                return out.slice(0, 5);
+            }""")
+        except Exception:
+            buying_options = []
+
         return {
             "target_url": target,
             "final_url": final_url,
@@ -328,6 +421,8 @@ async def fetch_via_browser(store: str, product: str, url: Optional[str] = None,
             "search_tiles": list({(t.get("price"), t.get("url")): t for t in (search_tiles or [])}.values())[:10],
             "availability_hint": price_data.get("availability"),
             "text_snippet": text_snip[:12000],
+            "buying_options": buying_options,
+            "price_contexts": price_contexts,
             "html_snippet": html_snip[:8000],
             "error": None,
         }

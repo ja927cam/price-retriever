@@ -53,6 +53,9 @@ The agent never searches a different retailer than the one requested.
     "loyalty_scheme": null,
     "per_unit_price": "£2.34/kg"
   },
+  "buying_options": [
+    {"method": "one_time_purchase", "price": 3.88, "unit": "£2.34/kg"}
+  ],
   "offer": {
     "description": "Any 2 for £3",
     "type": "multibuy",
@@ -74,6 +77,9 @@ Field notes:
 - `confidence` is 0–1. Roughly: ≥0.9 exact match, 0.6–0.9 probable, 0 no match.
 - `price_source` describes where the number came from: `json-ld`, `html`, `text`,
   `search-tile` (a listing tile), or a fallback-path value.
+- `buying_options` lists every purchase method the item page offers, each with a price
+  (`one_time_purchase`, `subscribe_and_save`, `amazon_fresh`, `other_seller`, `multibuy`).
+  Empty list on failure. See `docs/pricing-and-offers.md`.
 - `pricing` and `offer` are `null` on failure.
 
 Failure is still HTTP 200 with a populated `error`, because "no price found" is a normal

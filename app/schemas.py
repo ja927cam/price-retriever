@@ -51,6 +51,14 @@ class OfferDetail(BaseModel):
     bundle_price: Optional[float] = Field(None, description="Total you pay for required_quantity when bundle_price is fixed, e.g. 5.00 for '3 for £5'")
     effective_unit_price: Optional[float] = Field(None, description="bundle_price / required_quantity if bundle, else null")
     loyalty_only: bool = Field(False, description="True if offer only available with loyalty card")
+    recurring: bool = Field(False, description="True for subscription pricing (e.g. Amazon Subscribe & Save), applies per delivery")
+
+class BuyingOption(BaseModel):
+    """One way to obtain the item, with its price (item page only)."""
+    method: str = Field(..., description="one_time_purchase, subscribe_and_save, amazon_fresh, other_seller, multibuy")
+    price: float = Field(..., description="Price per unit paid under this method")
+    unit: Optional[str] = Field(None, description="Unit price as shown, e.g. '£2.51 /100 ml'")
+
 
 class PriceResponse(BaseModel):
     success: bool
@@ -68,6 +76,7 @@ class PriceResponse(BaseModel):
     # New detailed fields - minimal but sufficient for offers/loyalty
     pricing: Optional[PricingDetail] = None
     offer: Optional[OfferDetail] = None
+    buying_options: list[BuyingOption] = Field(default_factory=list)
 
 class ModelInfo(BaseModel):
     provider: str

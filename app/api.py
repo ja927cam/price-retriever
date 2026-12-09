@@ -102,6 +102,7 @@ async def retrieve_prices_batch(req: BatchPriceRequest):
             failure_type=result.get("failure_type"),
             pricing=result.get("pricing"),
             offer=result.get("offer"),
+            buying_options=result.get("buying_options") or [],
         )
 
     # Run in parallel - semaphore limits concurrency
@@ -164,6 +165,7 @@ async def retrieve_price(req: PriceRequest):
         failure_type=result.get("failure_type"),
         pricing=result.get("pricing"),
         offer=result.get("offer"),
+        buying_options=result.get("buying_options") or [],
     )
 
 # --- Model management ---
