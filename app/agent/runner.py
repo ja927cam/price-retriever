@@ -7,10 +7,15 @@ import re
 from pathlib import Path
 from typing import Optional
 
-from app.config import get_current_model, OPENCODE_TIMEOUT, MAX_AGENT_ITERATIONS, FALLBACK_MODELS
+from app.config import (get_current_model, OPENCODE_TIMEOUT, MAX_AGENT_ITERATIONS,
+                        FALLBACK_MODELS, RATE_LIMIT_RPM, RATE_LIMIT_RPD)
+from app.limiter import FreeTierLimiter
 
 # Usage of the most recent agent invocation, for cost telemetry and benchmarks.
 LAST_USAGE: dict = {"input": 0, "output": 0, "reasoning": 0, "cache_read": 0, "cost": 0.0}
+
+# One shared budget in the API process; every model invocation (including fallbacks) takes a unit.
+BUDGET = FreeTierLimiter(RATE_LIMIT_RPM, RATE_LIMIT_RPD)
 
 
 def extract_json(text: str) -> Optional[dict]:
@@ -196,6 +201,12 @@ def validate_result(data: dict) -> dict:
 async def run_opencode(task_prompt: str, model: Optional[str] = None, timeout: int = OPENCODE_TIMEOUT) -> dict:
     """Invoke opencode non-interactively and return parsed result"""
     selected_model = model or get_current_model()
+
+    blocked = await BUDGET.acquire()
+    if blocked:
+        return {"success": False, "price": None, "currency": "GBP", "availability": "unknown",
+                "product_url": None, "confidence": 0.0, "price_source": None,
+                "error": f"Rate limit guard: {blocked}", "failure_type": "rate_limited"}
     # opencode run expects prompt as positional arg, not -p
     cmd = ["opencode", "run", "--model", selected_model, "--format", "json", task_prompt]
     # Alternative: if --format json not supported, fallback to default

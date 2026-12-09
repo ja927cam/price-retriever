@@ -17,6 +17,7 @@ from app.schemas import (
 )
 from app.config import (get_current_model, set_current_model, parse_model, SUPPORTED_STORES,
                         MODEL_PROVIDERS, RATE_LIMIT_RPM, RATE_LIMIT_RPD, model_allowed)
+from app.limiter import FreeTierLimiter
 from app.retailers import get_retailer, is_allowed_url, ALLOWED_DOMAINS
 from app.agent.runner import retrieve_with_browser
 from app.browser.chromium import get_manager
@@ -24,39 +25,6 @@ from app.browser.chromium import get_manager
 router = APIRouter()
 
 semaphore = asyncio.Semaphore(3)
-
-
-class FreeTierLimiter:
-    """Keeps the service inside a provider's free tier instead of triggering 429s.
-
-    Sliding one-minute window for RPM and a calendar-day counter for RPD. In-process only:
-    with multiple workers each would track its own budget.
-    """
-
-    def __init__(self, rpm: int, rpd: int):
-        self.rpm, self.rpd = rpm, rpd
-        self._minute: list[float] = []
-        self._day = None
-        self._day_count = 0
-        self._lock = asyncio.Lock()
-
-    async def acquire(self) -> str | None:
-        """Returns None if allowed, else a reason string."""
-        import time as _t
-        now = _t.time()
-        today = _t.strftime("%Y-%m-%d", _t.gmtime(now))
-        async with self._lock:
-            if today != self._day:
-                self._day, self._day_count = today, 0
-            self._minute = [t for t in self._minute if now - t < 60]
-            if len(self._minute) >= self.rpm:
-                wait = int(60 - (now - self._minute[0])) + 1
-                return f"minute limit reached ({self.rpm}/min); retry in ~{wait}s"
-            if self._day_count >= self.rpd:
-                return f"daily limit reached ({self.rpd}/day); resets at 00:00 UTC"
-            self._minute.append(now)
-            self._day_count += 1
-            return None
 
 
 limiter = FreeTierLimiter(RATE_LIMIT_RPM, RATE_LIMIT_RPD)
@@ -111,7 +79,7 @@ async def retrieve_prices_batch(req: BatchPriceRequest):
                 lower = url.lower()
                 if any(x in lower for x in ["localhost","127.0.0.1","169.254","10.","192.168.","172."]):
                     return PriceResponse(success=False, store=store, product=req.product, price=None, currency="GBP", availability="unknown", product_url=None, confidence=0.0, price_source=None, error="URL not allowed (private address)", pricing=None, offer=None)
-        reason = await limiter.acquire()
+        reason = await limiter.check()
         if reason:
             return PriceResponse(success=False, store=store, product=req.product, price=None,
                                  currency="GBP", availability="unknown", product_url=None,
@@ -172,7 +140,7 @@ async def retrieve_price(req: PriceRequest):
 
     # Browser-assisted minimal parse (Playwright renders Cloudflare, opencode just reenacts human verification - minimal tokens)
     model_snapshot = get_current_model()
-    reason = await limiter.acquire()
+    reason = await limiter.check()
     if reason:
         return PriceResponse(success=False, store=req.store, product=req.product, price=None,
                              currency="GBP", availability="unknown", product_url=None,

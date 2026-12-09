@@ -107,7 +107,7 @@ business outcome, not a transport failure:
 | `price_not_found` | Product present, no price visible | Retry later; price may be loading or hidden |
 | `ambiguous` | Several plausible matches | Disambiguate by passing an exact `url` |
 | `page_unreachable` | Navigation failed entirely | Retry; treat as transport failure |
-| `rate_limited` | Provider quota or rate limit hit (common on free tiers) | Retry later, or configure `OPENCODE_FALLBACK_MODELS` |
+| `rate_limited` | Local free-tier guard tripped, or the provider returned 429 | Wait for the hint in `error` (it gives seconds or a daily reset), then retry |
 | `agent_error` | Model returned nothing usable or timed out | Retry; if persistent, switch model |
 
 ```json
@@ -118,6 +118,22 @@ business outcome, not a transport failure:
   "price": null
 }
 ```
+
+### Rate limiting behaviour
+
+Two stages, both reported as `failure_type: "rate_limited"`:
+
+1. **Local guard (no provider call).** `RATE_LIMIT_RPM` (15) and `RATE_LIMIT_RPD` (500) are
+   checked before fetching, and one unit is consumed per model invocation — including
+   fallback attempts, so retries cannot quietly overshoot the budget. The `error` says which
+   limit was hit and when to retry, e.g. `retry in ~12s`.
+2. **Provider 429.** If the provider still throttles, the CLI's error stream is inspected for
+   `429` / `free-limit`; the service reports `rate_limited` and, if
+   `OPENCODE_FALLBACK_MODELS` is set, retries the same already-fetched payload on the next
+   model first.
+
+429s are never surfaced as a generic `agent_error`, and a throttled request never returns a
+fabricated price.
 
 ### Status codes
 
