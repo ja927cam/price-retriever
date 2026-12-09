@@ -5,15 +5,10 @@ ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
 # System deps + Node.js for opencode + Chromium deps
+# Only what the app and the CLI need; Playwright installs the browser libraries itself,
+# version-matched to the distro (hardcoding them breaks when the base image moves to trixie).
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    curl \
-    gnupg \
-    ca-certificates \
-    git \
-    libnss3 libnspr4 libatk-bridge2.0-0 libatk1.0-0 libx11-6 libxcomposite1 \
-    libxdamage1 libxext6 libxfixes3 libxrandr2 libgbm1 libxcb1 libxkbcommon0 \
-    libpango-1.0-0 libcairo2 libasound2 libatspi2.0-0 libdrm2 libxshmfence1 \
-    libgdk-pixbuf2.0-0 libgtk-3-0 \
+        curl gnupg ca-certificates git \
     && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
     && apt-get install -y nodejs \
     && npm install -g opencode-ai@latest \
