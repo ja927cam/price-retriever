@@ -1,0 +1,18 @@
+{
+  "store": "tesco",
+  "product": "Robinsons Apple & Blackcurrant 1.75L Double Concentrate No Added Sugar Squash 1.75L",
+  "fetched": {
+    "final_url": "https://www.tesco.com/groceries/en-GB/search?query=Robinsons+Apple+%26+Blackcurrant+1.75L",
+    "product_link": null,
+    "title": "Access Denied",
+    "product_name": "Access Denied",
+    "json_ld": [],
+    "price_candidates": [],
+    "offer_texts": [],
+    "per_unit": null,
+    "availability_hint": null,
+    "search_tiles": [],
+    "page_text": "Access Denied\nYou don't have permission to access \"http://www.tesco.com/groceries/en-GB/search?\" on this server.\n\nReference #18.9cd37a5c.1796826615.f9e62f82\n\nhttps://errors.edgesuite.net/18.9cd37a5c.1796826615.f9e62f82\n...\nAccess Denied\nYou don't have permission to access \"http://www.tesco.com/groceries/en-GB/search?\" on this server.\n\nReference #18.9cd37a5c.1796826615.f9e62f82\n\nhttps://errors.edgesuite.net/18.9cd37a5c.1796826615.f9e62f82\n\n--- full page text ---\nAccess Denied\nYou don't have permission to access \"http://www.tesco.com/groceries/en-GB/search?\" on this server.\n\nReference #18.9cd37a5c.1796826615.f9e62f82\n\nhttps://errors.edgesuite.net/18.9cd37a5c.1796826615.f9e62f82",
+    "html": null
+  }
+}

@@ -1,0 +1,8 @@
+$kind: http-request
+name: GET /stats?all=true
+description: Lifetime stats (--all).
+url: "{{baseUrl}}/stats?all=true"
+method: GET
+queryParams:
+  all: "true"
+order: 3000

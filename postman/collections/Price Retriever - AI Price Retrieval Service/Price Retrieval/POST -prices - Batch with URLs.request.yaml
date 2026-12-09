@@ -1,0 +1,19 @@
+$kind: http-request
+name: POST /prices - Batch with URLs
+description: Batch with per-store URLs. If URL provided, agent tries it first. Missing/null URLs = search.
+url: "{{baseUrl}}/prices"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "product": "Robinsons Summer Fruits Double Concentrate No Added Sugar Squash 1L",
+      "stores": ["asda", "tesco"],
+      "urls": {
+        "asda": "https://groceries.asda.com/product/squash/robinsons-summer-fruits-1l/123",
+        "tesco": null
+      }
+    }
+order: 8000

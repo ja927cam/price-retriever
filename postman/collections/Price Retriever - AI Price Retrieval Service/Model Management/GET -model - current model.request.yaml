@@ -1,0 +1,6 @@
+$kind: http-request
+name: GET /model - current model
+description: Returns currently selected model that will be used for next /price calls.
+url: "{{baseUrl}}/model"
+method: GET
+order: 2000

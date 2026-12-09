@@ -1,0 +1,8 @@
+$kind: http-request
+name: GET /stats?days=7
+description: Stats for last 7 days.
+url: "{{baseUrl}}/stats?days=7"
+method: GET
+queryParams:
+  days: "7"
+order: 2000

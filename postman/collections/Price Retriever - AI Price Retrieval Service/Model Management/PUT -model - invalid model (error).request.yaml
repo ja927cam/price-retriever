@@ -1,0 +1,15 @@
+$kind: http-request
+name: PUT /model - invalid model (error)
+description: Should return 400 - model not available.
+url: "{{baseUrl}}/model"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "provider": "openai",
+      "model": "nonexistent-model-xyz"
+    }
+order: 4000

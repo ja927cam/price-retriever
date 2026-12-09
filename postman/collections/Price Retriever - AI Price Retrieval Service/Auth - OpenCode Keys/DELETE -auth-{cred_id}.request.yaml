@@ -1,0 +1,6 @@
+$kind: http-request
+name: DELETE /auth/{cred_id}
+description: Delete credential by ID (from GET /auth). Calls `opencode auth logout <integration> <cred_id>`. Replace ID with real one.
+url: "{{baseUrl}}/auth/cred_1e909ada0001HuDhjKLx9Z4W9Q"
+method: DELETE
+order: 5000

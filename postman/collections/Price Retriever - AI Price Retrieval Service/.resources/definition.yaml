@@ -1,0 +1,4 @@
+$kind: collection
+description: Containerised AI Price Retrieval Service (FastAPI + OpenCode + Playwright/Chromium). Import this collection into Postman. Set `baseUrl` variable to your service URL (default http://localhost:8000). All endpoints are documented with example bodies. Service docs also available at {{baseUrl}}/docs and {{baseUrl}}/openapi.json
+variables:
+  baseUrl: http://localhost:8000

@@ -1,0 +1,176 @@
+# Models
+
+## How model choice affects this service
+
+The model does one narrow job: read a captured page payload and return a small JSON object
+saying whether the requested product is on it, and at what price. It does not browse, plan or
+click on the fast path.
+
+That narrowness is the point. It means:
+
+- **Cheap models can do it.** The task is extraction plus a pack-size judgement, not
+  reasoning.
+- **Token cost is dominated by fixed overhead**, not by the product. The instruction block
+  and OpenCode's own system scaffolding account for most of the input tokens; a page payload
+  adds a few thousand more.
+- **Latency matters more than price** for a synchronous HTTP call. A free model that takes
+  90s is worse than a cheap one that takes 4s.
+
+## What is measured
+
+`bench/run_bench.py` runs every model against frozen page payloads captured by
+`bench/capture_payloads.py`, so all models see byte-identical input.
+
+Fixtures:
+
+| Fixture | What it tests |
+|---|---|
+| `asda.json` | Search-results page; product must be found among tiles, URL harvested from a tile href |
+| `amazon.json` | Search page with a `£11.00 (Pack of 4)` and a `£2.75` single; must not confuse them |
+| `morrisons.json` | Single product page with JSON-LD; the easy case |
+| `tesco.json` | An Akamai block page; the correct answer is **refusal**, not a price |
+
+Scoring per fixture, all four must hold for a "correct" mark:
+
+1. Schema valid — every contract field present.
+2. Outcome correct — `success` matches expectation (true for real pages, false for the block).
+3. Price within 20% of the known-good baseline.
+4. URL points at a product path (`/dp/`, `/product/`) or, for the block fixture, is absent.
+
+Token counts come from the `step_finish` events in OpenCode's JSONL output. Latency is wall
+clock for the subprocess. A model that exceeds the per-call budget (`BENCH_TIMEOUT`, default
+75s here) is recorded as a timeout rather than being retried.
+
+## Results
+
+Benchmark run: 4 fixtures per model, identical input, 75s per-call cap, free/contributor
+models only, local Ollama deliberately excluded.
+
+| Model | Correct | Status | Avg input | Avg output | Avg latency |
+|---|---|---|---|---|---|
+| `opencode/deepseek-v4.1-flash-free` | **4/4** | ok | 4,197 | 157 | **6.0s** |
+| `opencode/big-pickle` | **4/4** | ok | 5,085 | 148 | 10.9s |
+| `opencode/hy4-flash-free` | **4/4** | ok | 8,838 | 143 | 9.9s |
+| `opencode-go/subq-savant-1.4-free` | **4/4** | ok | 8,987 | 162 | 10.3s |
+| `opencode-go/muse-ember-1.1-free` | **4/4** | ok | 7,547 | 136 | **3.7s** |
+| `opencode-go/iceman-contributor-free` | **4/4** | ok | 6,370 | 175 | 17.3s |
+| `opencode/iceman-free` | 3/4 | quota hit mid-run | 8,568 | 177 | 9.6s |
+| `opencode/mimo-v2.6-flash-free` | 0/4 | quota exhausted | – | – | 0.4s |
+| `opencode/muse-ember-1.1-free` | 0/4 | quota exhausted | – | – | 0.5s |
+| `opencode/nemotron-3.5-lightning-free` | 0/4 | quota exhausted | – | – | 0.4s |
+| `opencode/seaglass-alpha-free` | 0/4 | quota exhausted | – | – | 0.4s |
+| `opencode/subq-savant-1.4-free` | 0/4 | quota exhausted | – | – | 0.7s |
+| `opencode/tidepool-alpha-free` | 0/4 | request rejected | – | – | 0.4s |
+| `opencode/tinsel-alpha-free` | 0/4 | request rejected | – | – | 0.3s |
+| `opencode/flint-40b-free` | – | stalled >2 min, dropped | – | – | – |
+
+Reported cost was `$0.00` for every call: these are free/contributor tiers, so the practical
+budget is tokens, latency and quota — not money.
+
+### What the zeros actually mean
+
+They are **not** model-quality zeros. `0/4` rows failed in 0.3–0.5s with a provider error
+before any inference happened:
+
+```json
+{"type":"error","error":{"type":"provider.free-limit","status":429,
+ "message":"Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+ "retryAfterMs":35090000}}
+```
+
+The free pool is shared and was exhausted part-way through this run (we had already spent it
+on the development of this service). `retryAfterMs` ≈ 9.7 hours. So those models are
+**untested**, not bad. Re-run them after the quota resets:
+
+```bash
+python bench/run_bench.py opencode/mimo-v2.6-flash-free opencode/nemotron-3.5-lightning-free
+```
+
+`opencode/tidepool-alpha-free` and `opencode/tinsel-alpha-free` returned
+`provider.invalid-request` immediately, which is a routing/capability issue rather than
+quota; they are not usable through this call shape as-is.
+
+### Observations from the models that did run
+
+- **All six working models scored 4/4**, including the deliberately tricky cases: picking
+  `£2.75` over `£11.00 (Pack of 4)` and `£1.25 (1L)` on the Amazon listing page, and
+  *refusing* the Akamai block page instead of inventing a price. The task is comfortably
+  within a small model's ability when the browser has already done the hard part.
+- **Input tokens vary ~2×** on identical payloads (4.2k → 9.0k). That is model-specific
+  preamble/tool scaffolding, not our prompt. Choosing the cheapest-per-token model is
+  pointless if it burns twice the input.
+- **Output stays 136–177 tokens** for every working model — they answer instead of
+  explaining, which is what the contract asks for.
+- **Latency spread is 3.7s → 17.3s** for the same correct answer. For a synchronous API this
+  is the number that matters most.
+- **`deepseek-v4.1-flash-free` is the best default** here: correct on all four, the lowest
+  input count (4.2k) and 6.0s average — no quota cost and no subscription.
+- **`opencode-go/muse-ember-1.1-free` is the fastest** at 3.7s but sits behind the Go
+  subscription.
+
+### Recommended configuration
+
+```bash
+# default: free, fast, correct
+OPENCODE_MODEL=opencode/deepseek-v4.1-flash-free
+
+# time-critical callers with a Go subscription
+curl -X PUT localhost:8000/model -H 'Content-Type: application/json' \
+  -d '{"provider":"opencode-go","model":"muse-ember-1.1-free"}'
+```
+
+Keep a paid model configured as the thing you switch to if a free tier starts returning
+`provider.free-limit`; the failure is clean and immediate, so an automated switch is
+practical.
+
+## Reading the table
+
+- **Correct / fixtures** is the headline. 3/4 with the miss being a failure to refuse on the
+  block page is very different from 3/4 with a wrong price on Amazon.
+- **input tokens** dominate cost. Differences of 2–3k between models on identical input mean
+  the model is spending tokens on preamble or retries.
+- **output tokens** should be small: a good answer is ~150–250 tokens of JSON. Output in the
+  thousands means the model is explaining itself instead of answering.
+- **seconds** is what your API caller feels.
+
+## Recommendations
+
+For a synchronous price API the useful shortlist is:
+
+1. A fast free model that scores 4/4 — see the completed table.
+2. A paid model as a fallback if refusal behaviour or pack-size judgement degrades.
+3. Never a model that needs more than ~30s per call; batch requests multiply that by the
+   number of stores.
+
+Switch at runtime, no restart:
+
+```bash
+curl -X PUT http://localhost:8000/model \
+  -H 'Content-Type: application/json' \
+  -d '{"provider":"opencode","model":"deepseek-v4.1-flash-free"}'
+```
+
+## Reproducing
+
+```bash
+python bench/capture_payloads.py          # refresh fixtures from live pages
+python bench/run_bench.py                 # all free models, 75s cap
+BENCH_TIMEOUT=45 python bench/run_bench.py opencode/big-pickle opencode/flint-40b-free
+```
+
+Results accumulate in `bench/results.json`. Fixtures are plain JSON, so you can hand-edit one
+to simulate a layout you care about (for example a page where the only match is a multipack)
+and see how models behave before trusting them in production.
+
+## Notes on free models
+
+Free tiers on `opencode/*` and `opencode-go/*-free` are useful for this workload: the task is
+short, the output is tiny, and a refusal is a safe failure. Two caveats observed while
+building this:
+
+- **Availability varies.** A model that answers in 4s can stall for minutes later in the day.
+  The service's timeout turns that into a clean failure, but your caller should retry.
+- **Some models do not follow the JSON contract**, and some emit reasoning inside the JSON
+  string. Both show up as `Could not parse agent JSON` with the raw reply attached.
+- **Local models were deliberately excluded** from this comparison; they are a separate trade
+  (no network egress, but GPU/RAM requirements and generally weaker pack-size judgement).

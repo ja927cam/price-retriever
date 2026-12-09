@@ -1,0 +1,107 @@
+{
+  "store": "amazon",
+  "product": "Robinsons Apple & Blackcurrant 1.75L Double Concentrate No Added Sugar Squash 1.75L",
+  "fetched": {
+    "final_url": "https://www.amazon.co.uk/s?k=Robinsons+Apple+%26+Blackcurrant+1.75L",
+    "product_link": "https://www.amazon.co.uk/Robinsons-Double-Concentrate-Blackcurrant-209738/dp/B00EPEJ4KY/ref=sr_1_16?dib=eyJ2IjoiMSJ9.TJR0cYf0KvMZxq5wqmNwcIenKcvxO5R4owQpo3p-L29FQZyetsw1I5h8qG9Hq9O0L60PhqzCUmIHu1axQ5L6RDEamILoWSS8rGYi9uKiFvdSTqnNSXBhx4IMy_1m4WFhu7oqnYDujcsfJZ3kDnQNA6I3YIa3bEhLOlMYH7J6fSG6wGCVFKY2NPe1pwwSxvhlcNNenfovsPZriBoXVBfebg5ujFv9KMedTjRZQSWAD0OWP9N13kGyjdO4fsQMbS2mOgODd4TZiMm4nMwVGjtWAo8szun59hZcFH3afrrd9Ew.QuGsLo9Nhk7sc2KqjEmzLP1MSk9PrV4CKO8I1U5uLeM&dib_tag=se&keywords=Robinsons+Apple+%26+Blackcurrant+1.75L&qid=1796826606&sr=8-16",
+    "title": "Amazon.co.uk : Robinsons Apple & Blackcurrant 1.75L",
+    "product_name": "35 results for \"Robinsons Apple & Blackcurrant 1.75L\"\nSort by:\nFeatured\nPrice: Low to high\nPrice: High to low\nAvg. Customer review\nNewest arrivals\nBest Sellers\nSort by:Featured",
+    "json_ld": [],
+    "price_candidates": [
+      {
+        "sel": ".a-price .a-offscreen",
+        "text": "\u00a311.00",
+        "html": "<span class=\"a-offscreen\">\u00a311.00</span>"
+      },
+      {
+        "sel": ".a-price .a-offscreen",
+        "text": "\u00a31.57",
+        "html": "<span class=\"a-offscreen\">\u00a31.57</span>"
+      },
+      {
+        "sel": ".a-price .a-offscreen",
+        "text": "\u00a32.75",
+        "html": "<span class=\"a-offscreen\">\u00a32.75</span>"
+      },
+      {
+        "sel": ".a-price .a-offscreen",
+        "text": "\u00a31.57",
+        "html": "<span class=\"a-offscreen\">\u00a31.57</span>"
+      },
+      {
+        "sel": ".a-price .a-offscreen",
+        "text": "\u00a31.25",
+        "html": "<span class=\"a-offscreen\">\u00a31.25</span>"
+      },
+      {
+        "sel": ".a-price .a-offscreen",
+        "text": "\u00a31.25",
+        "html": "<span class=\"a-offscreen\">\u00a31.25</span>"
+      }
+    ],
+    "offer_texts": [
+      "Best Seller",
+      "in Concentrates",
+      "Organic",
+      "Small Business",
+      "Save 12%",
+      "Made in Italy"
+    ],
+    "per_unit": null,
+    "availability_hint": null,
+    "search_tiles": [
+      {
+        "title": "Robinsons Double Strength Apple & Blackcurrant No Added Sugar Squash 1.75L (Pack of 4)",
+        "price": "\u00a311.00",
+        "url": "/Robinsons-Double-Strength-Blackcurrant-Squash/dp/B0CH1L7KNS/ref=sr_1_1"
+      },
+      {
+        "title": "Robinsons Double Strength Apple & Blackcurrant No Added Sugar Squash 1.75L",
+        "price": "\u00a32.75",
+        "url": "/Robinsons-Double-Concentrate-Blackcurrant-Squash/dp/B017NVHMAY/ref=sr_1_2"
+      },
+      {
+        "title": "Robinsons Apple & Blackcurrant No Added Sugar Squash, 1L Bottle, Pack of 1",
+        "price": "\u00a31.25",
+        "url": "/Robinsons-997809-Apple-Blackurrant-Squash/dp/B01000MNVS/ref=sr_1_3"
+      },
+      {
+        "title": "Robinsons Fruit Squash - Low Calorie - Double Strength - Apple and Blackcurrant 1.75 Litre",
+        "price": "\u00a33.75",
+        "url": "/Robinsons-Apple-Blackcurrant-Double-Concentrate/dp/B017BPAY8O/ref=sr_1_4_uk_f3_0o_icela"
+      },
+      {
+        "title": "Robinsons Fruit Squash - Low Calorie - Double Strength - Orange 1.75 Litre",
+        "price": "\u00a32.75",
+        "url": "/Robinsons-Double-Concentrate-Orange-Squash/dp/B017NVFQQG/ref=sr_1_5"
+      },
+      {
+        "title": "Robinsons Double Strength Orange, 1.75L",
+        "price": "\u00a32.75",
+        "url": "/Robinsons-Double-Strength-Orange-Pineapple/dp/B017NVH2WW/ref=sr_1_6_uk_f3_0o_morri"
+      },
+      {
+        "title": "Robinsons Fruit Squash - Low Calorie - Double Strength - Lemon 1.75 Litre",
+        "price": "\u00a33.74",
+        "url": "/Robinsons-Double-Concentrate-Lemon-Squash/dp/B00AEO2UDC/ref=sr_1_7"
+      },
+      {
+        "title": "Robinsons No Added Sugar Apple/Blackcurrant Squash 1L Pack of 12",
+        "price": "\u00a323.18",
+        "url": "/Robinsons-Added-Sugar-Blackcurrant-Squash/dp/B00COMWDM0/ref=sr_1_8"
+      },
+      {
+        "title": "Robinsons RTD, Raspberry & Apple, 500 ml, Pack of 12",
+        "price": "\u00a313.00",
+        "url": "/Robinsons-Calorie-Artificials-Raspberry-Apple/dp/B092NBHVBK/ref=sr_1_9"
+      },
+      {
+        "title": "Robinsons RTD Blackberry & Blueberry - 500ml Bottle (Pack of 12)",
+        "price": "\u00a314.79",
+        "url": "/Robinsons-Ready-Drink-Blackberry-Blueberry/dp/B09TV5RVB8/ref=sr_1_10"
+      }
+    ],
+    "page_text": "Select your cookie preferences\n\nWe use cookies and similar tools that are necessary to enable you to make purchases, to enhance your shopping experiences and to provide our services, as detailed in our Cookie notice. We also use these cookies to understand how customers use our services (for example, by measuring site visits) so we can make improvements.\n\nIf you agree, we'll also use cookies to complement your shopping experience across the Amazon stores as described in our Cookie notice. Your choice applies to using first-party and third-party advertising cookies on this service. Cookies store or access standard device information such as a unique identifier. The 129 third parties who use cookies on this service do so for their purposes of displaying and measuring personalized ads, generating audience insights, and developing and improving products. Click \"Decline\" to reject, or \"Customise\" to make more detailed advertising choices, or learn more. You can change your choices at any time by visiting Cookie preferences, as described in the Cookie notice. To learn more about how and for what purposes Amazon uses personal information (such as Amazon Store order history), please visit our Privacy notice.\n\nSince you're not signed in, your choice will only apply to this device or this browser. Once you sign in, we'll remember your preferences across your devices and browsers and, if a conflict is detected between your account preferences and the choices you made while browsing without being signed in, your account preferences will apply. You can update your preferences at any time by visiting the Cookie and advertising choices.\n\nAccept\nDecline\nCustomise\nSkip to\nMain content\nResults\nKeyboard shortcuts\nSearch\nALT\n+\n/\nBasket\nshift\n+\nALT\n+\nC\nHome\nshift\n+\nALT\n+\nH\nOrders\nshift\n+\nALT\n+\nO\nShow/Hide shortcuts\nshift\n+\nALT\n+\nZ\nTo move between items, use your keyboard's up or down arrows.\n.co.uk\nDelivering to Tamworth B78\nUpdate location\nAll\nAll Departments\nAlexa Skills\nAmazon Devices\nAmazon Fresh\nAmazon Global Store\nAmazon Haul\nAmazon Resale\nApps & Games\nAudible Audiobooks\nBaby\nBeauty\nBooks\nCar & Motorbike\nCDs & Vinyl\nClassical Music\nComputers & Accessories\nDeals\nDigital Music\nDIY & Tools\nDVD & Blu-ray\nElectronics & Photo\nFashion\nWomen's Clothing, Shoes and Jewellery\nMen's Clothing, Shoes and Jewellery\nGirl's Clothing, Shoes and Jewellery\nBoy's Clothing, Shoes and Jewellery\nBaby Clothing, Shoes & Jewellery\nGarden & Outdoors\nGift Cards\nGrocery\nHandmade\nHealth & Personal Care\nHome & Business Services\nHome & Kitchen\nIceland\nIndustrial & Scientific\nKindle Store\nLarge Appliances\nLighting\nLuggage and travel gear\nLuxury Stores\nMorrisons\nMusical Instruments & DJ Equipment\nPC & Video Games\nPet Supplies\nPremium Beauty\nPrime Video\nSoftware\nSports & Outdoors\nStationery & Office Supplies\nSubscribe & Save\nToys & Games\nHello, sign in\nAccount & Lists\nReturns\n& Orders\n0\nBasket\nAll\nPrime Video\nToday's Deals\nVouchers\nMusic\nWish Lists\nNew Releases\nBooks\nKindle Books\nPC & Video Games\nHome & Garden\nSubscribe & Save\nToys & Games\nCar & Motorbike\nBest Sellers\nSports & Outdoors\nHome Improvement\nElectronics\nPrime\nPet Supplies\nShopper Toolkit\nBaby\nCustomer Service\nBeauty\nHealth & Personal Care\nEveryday\nPC\nAmazon Haul\nGift Cards & Top Up\nCustom Products\nGrocery\nAmazon.co.uk\nToday's Deals\nResale\nOutlet\nSubscribe & Save\nVouchers\nAmazon Prime\nPrime Video\nPrime Student\nMobile Apps\nAmazon Pickup Locations\n35 results for \"Robinsons Apple & Blackcurrant 1.75L\"\nSort by:\nFeatured\nPrice: Low to high\nPrice: High to low\nAvg. Customer review\nNewest arrivals\nBest Sellers\nSort by:Featured\nDeliciously Serious Drinks\nShop The Bitter\u00a0Club\u00a0\nThe Bitter Club Non-Alcoholic Mocktail Grapefruit Elderberry B&T \u2022 6x250ml | Ready to Drink Mocktail Can. Canned Cocktail of Grapefruit Bitters with Elderberry Premixed with Tonic. Low Alcohol 0.5% ABV.\n4.012\nThe Bitter Club Non-Alcoholic Mocktails Cinnamon Orange B&T \u2022 12 x 250ml | Non Alcoholic Drinks With a Twist! Ready to Drink Cinnamon & Orange Bitters and Tonic Cocktail Cans. Low Alcohol 0.5% ABV\n4.08\nThe Bitter Club Non-Alcoholic Mocktail Hibiscus Rose B&T \u2022 6 x 250ml | Ready to Drink Mocktail Cans. Hibiscus & Rose Bitters Premixed with Tonic. Floral Botanical Drink, Low Alcohol, 0.5% ABV.\n4.37\nSponsored\nResults\nCheck each product page for other buying options. Price and other details may vary based on product size and colour.\nBest Seller\nRobinsons\nDouble Strength Apple & Blackcurrant No Added Sugar Squash 1.75L (Pack of 4)\nApple and Blackcurrant\n4.7\n4.7 out of 5 stars\n (5.9K)\nPrice, product page\n\u00a311.00\n\u00a311\n.\n00 (\n\u00a31.57\n\u00a31.57/l)\nFREE delivery Sat 12 Dec on your first eligible order to UK or Ireland\nOr fastest delivery Tomorrow, 10 Dec\nAdd to basket\nBest Seller\nRobinsons\nDouble Strength Apple & Blackcurrant No Added Sugar Squash 1.75L\nApple and Blackcurrant\n4.7\n4.7 out of 5 stars\n (5.9K)\n10K+ bought in past month\nPrice, product page\n\u00a32.75\n\u00a32\n.\n75 (\n\u00a31.57\n\u00a31.57/l)\nExtra 5% off subscription voucher\nFREE delivery Sat 12 Dec on your first eligible order to UK or Ireland\nOr fastest delivery Tomorrow, 10 Dec\nAdd to basket\nRobinsons\nApple & Blackcurrant No Added Sugar Squash, 1L Bottle, Pack of 1\nNo Added Sugar\n4.7\n4.7 out of 5 stars\n (1.4K)\n3K+ bought in past month\nPrice, product page\n\u00a31.25\n\u00a31\n.\n25 (\n\u00a31.25\n\u00a31.25/l) \nWas: \u00a31.50\nWas: \n\u00a31.50\n\u00a31.50\nSave \u00a30.75 when you buy 3\nFREE delivery Sat 12 Dec on your first eligible order to UK or Ireland\nOr fastest delivery Tomorrow, 10 Dec\nAdd to basket\nRobinsons\nFruit Squash - Low Calorie - Double Strength - Apple and Blackcurrant 1.75 Litre\n4.4\n4.4 out of 5 stars\n (14)\n50+ bought in past month\nPrice, product page\n\u00a33.75\n\u00a33\n.\n75 (\n\u00a32.14\n\u00a32.14/l)\nBuy any 2 for \u00a36.00 Shop items\nFREE delivery Today 19:00 - 21:00 on orders over \u00a390 with Prime\nSee options\nBest Seller\nRobinsons\nFruit Squash - Low Calorie - Double Strength - Orange 1.75 Litre\nOrange\n4.7\n4.7 out of 5 stars\n (6K)\n10K+ bought in past month\nPrice, product page\n\u00a32.75\n\u00a32\n.\n75 (\n\u00a31.57\n\u00a31.57/l)\nExtra 5% off subscription voucher\nFREE delivery Sat 12 Dec on your first eligible order to UK or Ireland\nOr fastest delivery Tomorrow, 10 Dec\nAdd to basket\nRobinsons\nDouble Strength Orange, 1.75L\nOrange and Pineapple\n4.7\n4.7 out of 5 stars\n (4.4K)\n3K+ bought in past month\nPrice, product page\n\u00a32.75\n\u00a32\n.\n75 (\n\u00a31.57\n\u00a31.57/l) \nRRP: \u00a33.99\nRRP: \n\u00a33.99\n\u00a33.99\nFREE delivery Today 20:00 - 22:00 on orders over \u00a360 with Prime\nSee options\nRobinsons\nFruit Squash - Low Calorie - Double Strength - Lemon 1.75 Litre\nLemon\n4.7\n4.7 out of 5 stars\n (926)\n2K+ bought in past month\nPrice, product page\n\u00a33.74\n\u00a33\n.\n74 (\n\u00a32.14\n\u00a32.14/l)\nExtra 5% off subscription voucher\nFREE delivery Sat 12 Dec on your first eligible order to UK or Ireland\nOr fastest delivery Tomorrow, 10 Dec\nAdd to basket\nRobinsons\nNo Added Sugar Apple/Blackcurrant Squash 1L Pack of 12\n4.7\n4.7 out of 5 stars\n (40)\nPrice, product page\n\u00a323.18\n\u00a323\n.\n18 (\n\u00a31.93\n\u00a31.93/l)\nFREE delivery Sat 12 Dec\nAdd to basket\nRobinsons\nRTD, Raspberry & Apple, 500 ml, Pack of 12\nRaspberry and Apple\n4.7\n4.7 out of 5 stars\n (457)\n300+ bought in past month\nPrice, product page\n\u00a313.00\n\u00a313\n.\n00 (\n\u00a32.17\n\u00a32.17/l)\nFREE delivery Sat 12 Dec on your first eligible order to UK or Ireland\nOr fastest delivery Tomorrow, 10 Dec\nAdd to basket\nSponsored \nLOOV Wild Cranberry Juice, Organic, 500 ml, 100% from Directly Pressed Organic Fresh Cranberries, Contains Polyphenols, no Sugar Added, no Water Added, Wild-Crafted\n4.3\n4.3 out of 5 stars\n (1.1K)\n50+ bought in past month\nPrice, product page\n\u00a321.49\n\u00a321\n.\n49 (\n\u00a342.98\n\u00a342.98/l)\nFREE delivery Sat 12 Dec on your first eligible order to UK or Ireland\nOr fastest delivery Tomorrow, 10 Dec\nMore results\nRobinsons\nRTD Blackberry & Blueberry - 500ml Bottle (Pack of 12)\nOptions:\n2 sizes\n2 sizes\n4.7\n4.7 out of 5 stars\n (227)\n100+ bought in past month\nPrice, product page\n\u00a314.79\n\u00a314\n.\n79 (\n\u00a329.58\n\u00a329.58/l)\nExtra 5% off subscription voucher\nFREE delivery Sat 12 Dec on your first eligible order to UK or Ireland\nOr fastest delivery Tomorrow, 10 Dec\nAdd to basket\nRobinsons\nRTD, Raspberry & Apple, 500 ml Bottle (Pack of 24)\nRaspberry and Apple\n4.7\n4.7 out of 5 stars\n (457)\n100+ bought in past month\nPrice, product page\n\u00a327.29\n\u00a327\n.\n29 (\n\u00a32.27\n\u00a32.27/l)\nFREE delivery Fri 11 Dec\nOnly 12 left in stock.\nAdd to basket\nMore buying choices\n\u00a326.95(14 new offers)\nMorrisons\nQuadruple Strength Apple & Blackcurrant Squash 1.5l\n4.4\n4.4 out of 5 stars\n (152)\n1K+ bought in past month\nPrice, product page\n\u00a32.00\n\u00a32\n.\n00 (\n\u00a31.33\n\u00a31.33/l)\nFREE delivery Today 20:00 - 22:00 on orders over \u00a360 with Prime\nSee options\nMorrisons\nDouble Concentrate Apple and Blackcurrant Squash, 1500ml\nApple, Apple Blackcurrant\n4.5\n4.5 out of 5 stars\n (3.2K)\n2K+ bought in past month\nPrice, product page\n\u00a31.10\n\u00a31\n.\n10 (\n\u00a30.73\n\u00a30.73/l) \nRRP: \u00a31.25\nRRP: \n\u00a31.25\n\u00a31.25\nFREE delivery Today 20:00 - 22:00 on orders over \u00a360 with Prime\nSee options\nRobinsons\nFruit Squash - Low Calorie - Double Strength - Blackcurrant 1 Litre - 12 Litre\nCurrant, Blackcurrant\n4.4\n4.4 out of 5 stars\n (34)\nPrice, product page\n\u00a3",
+    "html": null
+  }
+}

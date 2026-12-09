@@ -1,0 +1,98 @@
+# Architecture
+
+## What this service is
+
+A single-purpose HTTP service that answers one question:
+
+> "What does this product cost at this retailer right now?"
+
+It is **stateless**. It does not store products, history, schedules or prices. The calling
+application owns all of that. This service only retrieves.
+
+```
+external app ──HTTP──> price-retriever ──> Playwright/Chromium ──> retailer site
+                              │
+                              └──> OpenCode CLI ──> model provider
+```
+
+## The core design decision
+
+Most scrapers break constantly because they hard-code selectors. Most "AI scraping" demos
+break for the opposite reason: they hand the whole browser to an LLM, which then burns
+thousands of tokens clicking around and is non-deterministic.
+
+This service splits the work at the point where each side is strongest:
+
+| Stage | Owner | Why |
+|---|---|---|
+| Fetch and render | Playwright/Chromium | Deterministic, cheap (0 tokens), defeats JS-only pages, survives cookie walls |
+| Decide "is this the right product?" | OpenCode + model | Fuzzy matching of pack sizes, variants, loyalty framing |
+| Extract price + offer | OpenCode + model | Layouts differ per retailer and change weekly |
+
+So the browser does all the mechanical work and the model only *reads a page and reports
+what it sees*, exactly like a human would. That keeps a request at roughly 5–11k input
+tokens instead of 50k+, and makes behaviour testable because the model's input is a plain
+JSON document rather than a live browsing session.
+
+## Request flow
+
+1. `POST /price` validates the request (retailer allow-list, URL rules, SSRF guards).
+2. A concurrency semaphore bounds parallel work (`MAX_CONCURRENCY`, default 3).
+3. The active model is snapshotted once, so a `PUT /model` mid-request cannot change the
+   model underneath a running job.
+4. `fetch_via_browser` opens an isolated Chromium context, navigates to the product URL or
+   the retailer's search URL, negotiates cookie banners and Cloudflare interstitials, then
+   extracts:
+   - canonical product URL
+   - page title and product heading
+   - JSON-LD blocks
+   - price candidates (selectors, then a `£`-pattern fallback)
+   - offer text (banners plus a regex pass over body text)
+   - readable page text, product block first, then the full page
+   - for Amazon: the visible search-result tiles (title / price / url)
+5. `retrieve_with_browser` packs that into a small JSON document and sends a short
+   instruction prompt to `opencode run --format json`.
+6. The CLI's JSONL output is parsed, the model's JSON is validated and normalised
+   (`success`, numbers coerced, offer quantities inferred), and returned.
+
+## Fallback path
+
+Some retailers (Tesco, Sainsbury's) sit behind Akamai and refuse the datacentre IP that
+Playwright uses. When the browser lands on an `Access Denied` page, the service hands the
+job to OpenCode's own fetch tooling, which egresses from a different path. That path costs
+more tokens (the agent browses itself) but converts a hard failure into an answer.
+
+Detection is content-based, not guesswork: the fetch result carries a `is_blocked` flag and
+the caller checks the page text for `Access Denied` / `Reference #18`.
+
+## Isolation and cleanup
+
+- One `BrowserContext` per request, never reused, so no cookies or sessions leak between
+  callers.
+- Contexts and pages are closed in a `finally` block.
+- Screenshots, when taken, go to a temp file and are deleted by the caller.
+- Chromium runs headless with `--no-sandbox` inside the container and a realistic desktop
+  viewport/user-agent profile.
+
+## What deliberately does not exist
+
+No database, no Redis, no cache, no scheduler, no job queue, no plug-in framework, no
+frontend. Those belong to the application that calls this service. Keeping them out is what
+lets the whole thing fit in one container and be reasoned about in one sitting.
+
+## Module map
+
+| Path | Role |
+|---|---|
+| `app/main.py` | FastAPI app, startup/shutdown of the browser |
+| `app/api.py` | All routes: price, batch price, models, auth, stats, health |
+| `app/schemas.py` | Pydantic request/response contracts (incl. `pricing`, `offer`) |
+| `app/config.py` | Env config, supported retailers, thread-safe active model |
+| `app/agent/runner.py` | Prompt construction, CLI invocation, output parsing, validation |
+| `app/agent/runner_browser.py` | Playwright fetch + page-feature extraction |
+| `app/agent/instructions.md` | Full agent brief used by the fallback (browsing) path |
+| `app/browser/chromium.py` | Browser lifecycle, stealth context, health check |
+| `app/browser/inspection.py` | Small page helpers (html, text, dom, screenshot, click, type) |
+| `app/retailers/*.py` | Per-retailer domains, search URLs, layout hints |
+| `bench/` | Model benchmark harness and fixtures |
+| `docs/` | This documentation |

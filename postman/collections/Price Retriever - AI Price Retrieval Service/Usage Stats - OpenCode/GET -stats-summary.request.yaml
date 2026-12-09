@@ -1,0 +1,6 @@
+$kind: http-request
+name: GET /stats/summary
+description: "Trimmed summary: sessions, prompts, steps, tokens, cost, tools.totals, activeDays, range."
+url: "{{baseUrl}}/stats/summary"
+method: GET
+order: 4000

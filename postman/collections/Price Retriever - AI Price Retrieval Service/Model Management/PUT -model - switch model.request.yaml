@@ -1,0 +1,15 @@
+$kind: http-request
+name: PUT /model - switch model
+description: Switch active model without restart. Validated against GET /models. Takes effect immediately for new requests; in-flight requests keep previous model.
+url: "{{baseUrl}}/model"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "provider": "opencode-go",
+      "model": "deepseek-v4.1-flash"
+    }
+order: 3000

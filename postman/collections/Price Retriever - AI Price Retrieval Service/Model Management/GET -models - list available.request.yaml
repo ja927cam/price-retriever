@@ -1,0 +1,6 @@
+$kind: http-request
+name: GET /models - list available
+description: "Returns models from `opencode models`. Example: opencode-go/deepseek-v4.1-flash, ollama/*"
+url: "{{baseUrl}}/models"
+method: GET
+order: 1000

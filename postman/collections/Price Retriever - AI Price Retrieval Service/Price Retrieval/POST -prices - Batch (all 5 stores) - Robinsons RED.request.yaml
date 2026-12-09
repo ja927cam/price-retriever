@@ -1,0 +1,16 @@
+$kind: http-request
+name: POST /prices - Batch (all 5 stores) - Robinsons RED
+description: 'Batch: fetches same product from multiple retailers in parallel (semaphore 3). Each store runs its own OpenCode agent with isolated browser context. Returns `results[]` with full PriceResponse (pricing + offer) per store + summary {cheapest_store, cheapest_price}. For Robinsons RED juice, the red label is Summer Fruits. Try also "Robinsons Apple & Blackcurrant No Added Sugar 1L" if Summer Fruits not found.'
+url: "{{baseUrl}}/prices"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "product": "Robinsons Summer Fruits Double Concentrate No Added Sugar Squash 1L",
+      "stores": ["amazon", "asda", "tesco", "sainsburys", "morrisons"],
+      "urls": null
+    }
+order: 7000

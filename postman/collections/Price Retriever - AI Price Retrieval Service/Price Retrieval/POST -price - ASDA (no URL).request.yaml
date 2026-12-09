@@ -1,0 +1,16 @@
+$kind: http-request
+name: POST /price - ASDA (no URL)
+description: "Retrieve price without URL - agent searches retailer. Supported stores: amazon, asda, tesco, sainsburys, morrisons. | Returns `pricing` {standard_price, loyalty_price, loyalty_scheme, per_unit_price} and `offer` {description, type, required_quantity, paid_quantity, free_quantity, bundle_price, effective_unit_price, loyalty_only}. Null if no offer."
+url: "{{baseUrl}}/price"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "store": "asda",
+      "product": "Heinz Baked Beans 4 x 415g",
+      "url": null
+    }
+order: 1000

@@ -1,0 +1,15 @@
+$kind: http-request
+name: POST /price - Invalid store (error)
+description: Should return 422 - unsupported store identifier. | Returns `pricing` {standard_price, loyalty_price, loyalty_scheme, per_unit_price} and `offer` {description, type, required_quantity, paid_quantity, free_quantity, bundle_price, effective_unit_price, loyalty_only}. Null if no offer.
+url: "{{baseUrl}}/price"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "store": "invalid",
+      "product": "Test Product"
+    }
+order: 6000

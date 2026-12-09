@@ -1,0 +1,562 @@
+{
+  "info": {
+    "name": "Price Retriever - AI Price Retrieval Service",
+    "description": "Containerised AI Price Retrieval Service (FastAPI + OpenCode + Playwright/Chromium). Import this collection into Postman. Set `baseUrl` variable to your service URL (default http://localhost:8000). All endpoints are documented with example bodies. Service docs also available at {{baseUrl}}/docs and {{baseUrl}}/openapi.json",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Health check - returns API, OpenCode CLI and browser (Chromium) status + active model."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Price Retrieval",
+      "item": [
+        {
+          "name": "POST /price - ASDA (no URL)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"store\": \"asda\",\n  \"product\": \"Heinz Baked Beans 4 x 415g\",\n  \"url\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/price",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "price"
+              ]
+            },
+            "description": "Retrieve price without URL - agent searches retailer. Supported stores: amazon, asda, tesco, sainsburys, morrisons. | Returns `pricing` {standard_price, loyalty_price, loyalty_scheme, per_unit_price} and `offer` {description, type, required_quantity, paid_quantity, free_quantity, bundle_price, effective_unit_price, loyalty_only}. Null if no offer."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /price - Tesco with URL",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"store\": \"tesco\",\n  \"product\": \"Tesco Finest Coffee 200g\",\n  \"url\": \"https://www.tesco.com/groceries/en-GB/products/303123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/price",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "price"
+              ]
+            },
+            "description": "If URL is provided, agent tries it first and falls back to search if invalid/redirect/wrong product. | Returns `pricing` {standard_price, loyalty_price, loyalty_scheme, per_unit_price} and `offer` {description, type, required_quantity, paid_quantity, free_quantity, bundle_price, effective_unit_price, loyalty_only}. Null if no offer."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /price - Amazon UK",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"store\": \"amazon\",\n  \"product\": \"Heinz Baked Beans 4 x 415g\",\n  \"url\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/price",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "price"
+              ]
+            },
+            "description": "Amazon UK example. Handles marketplace sellers, Prime pricing. | Returns `pricing` {standard_price, loyalty_price, loyalty_scheme, per_unit_price} and `offer` {description, type, required_quantity, paid_quantity, free_quantity, bundle_price, effective_unit_price, loyalty_only}. Null if no offer."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /price - Sainsburys",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"store\": \"sainsburys\",\n  \"product\": \"Sainsbury's Milk Semi Skimmed 2 pints\",\n  \"url\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/price",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "price"
+              ]
+            },
+            "description": "Sainsbury's example - distinguishes Nectar price vs standard price. | Returns `pricing` {standard_price, loyalty_price, loyalty_scheme, per_unit_price} and `offer` {description, type, required_quantity, paid_quantity, free_quantity, bundle_price, effective_unit_price, loyalty_only}. Null if no offer."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /price - Morrisons",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"store\": \"morrisons\",\n  \"product\": \"Morrisons The Best Sourdough Bread 400g\",\n  \"url\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/price",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "price"
+              ]
+            },
+            "description": "Morrisons example - distinguishes Morrisons More loyalty price. | Returns `pricing` {standard_price, loyalty_price, loyalty_scheme, per_unit_price} and `offer` {description, type, required_quantity, paid_quantity, free_quantity, bundle_price, effective_unit_price, loyalty_only}. Null if no offer."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /price - Invalid store (error)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"store\": \"invalid\",\n  \"product\": \"Test Product\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/price",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "price"
+              ]
+            },
+            "description": "Should return 422 - unsupported store identifier. | Returns `pricing` {standard_price, loyalty_price, loyalty_scheme, per_unit_price} and `offer` {description, type, required_quantity, paid_quantity, free_quantity, bundle_price, effective_unit_price, loyalty_only}. Null if no offer."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /prices - Batch (all 5 stores) - Robinsons RED",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product\": \"Robinsons Summer Fruits Double Concentrate No Added Sugar Squash 1L\",\n  \"stores\": [\"amazon\", \"asda\", \"tesco\", \"sainsburys\", \"morrisons\"],\n  \"urls\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/prices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "prices"
+              ]
+            },
+            "description": "Batch: fetches same product from multiple retailers in parallel (semaphore 3). Each store runs its own OpenCode agent with isolated browser context. Returns `results[]` with full PriceResponse (pricing + offer) per store + summary {cheapest_store, cheapest_price}. For Robinsons RED juice, the red label is Summer Fruits. Try also \"Robinsons Apple & Blackcurrant No Added Sugar 1L\" if Summer Fruits not found."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /prices - Batch with URLs",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product\": \"Robinsons Summer Fruits Double Concentrate No Added Sugar Squash 1L\",\n  \"stores\": [\"asda\", \"tesco\"],\n  \"urls\": {\n    \"asda\": \"https://groceries.asda.com/product/squash/robinsons-summer-fruits-1l/123\",\n    \"tesco\": null\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/prices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "prices"
+              ]
+            },
+            "description": "Batch with per-store URLs. If URL provided, agent tries it first. Missing/null URLs = search."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Model Management",
+      "item": [
+        {
+          "name": "GET /models - list available",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/models",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "models"
+              ]
+            },
+            "description": "Returns models from `opencode models`. Example: opencode-go/deepseek-v4.1-flash, ollama/*"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /model - current model",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/model",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "model"
+              ]
+            },
+            "description": "Returns currently selected model that will be used for next /price calls."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /model - switch model",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"provider\": \"opencode-go\",\n  \"model\": \"deepseek-v4.1-flash\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/model",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "model"
+              ]
+            },
+            "description": "Switch active model without restart. Validated against GET /models. Takes effect immediately for new requests; in-flight requests keep previous model."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /model - invalid model (error)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"provider\": \"openai\",\n  \"model\": \"nonexistent-model-xyz\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/model",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "model"
+              ]
+            },
+            "description": "Should return 400 - model not available."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auth - OpenCode Keys",
+      "item": [
+        {
+          "name": "GET /auth - list credentials",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth"
+              ]
+            },
+            "description": "Lists stored OpenCode credentials (sanitized, no secrets). From `opencode auth export`."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /auth/export - masked export",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/export",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "export"
+              ]
+            },
+            "description": "Export credentials with keys masked (oc_sk_...DHlU). Secrets never exposed in full."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /auth/keys - add key",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"integration\": \"opencode-go\",\n  \"key\": \"oc_sk_...\",\n  \"label\": \"OpenCode Go\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/keys",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "keys"
+              ]
+            },
+            "description": "Add/replace OpenCode provider key via `opencode auth import`. Integrations: opencode-go, anthropic, openai, etc. Use label to identify credential."
+          },
+          "response": []
+        },
+        {
+          "name": "POST /auth/keys - add Anthropic key",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"integration\": \"anthropic\",\n  \"key\": \"sk-ant-...\",\n  \"label\": \"Anthropic\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/keys",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "keys"
+              ]
+            },
+            "description": "Example for Anthropic provider."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /auth/{cred_id}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/cred_1e909ada0001HuDhjKLx9Z4W9Q",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "cred_1e909ada0001HuDhjKLx9Z4W9Q"
+              ]
+            },
+            "description": "Delete credential by ID (from GET /auth). Calls `opencode auth logout <integration> <cred_id>`. Replace ID with real one."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Usage Stats - OpenCode",
+      "item": [
+        {
+          "name": "GET /stats - full stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stats"
+              ]
+            },
+            "description": "Latest usage from `opencode stats --json`. Includes sessions, prompts, steps, tokens, cost, tools."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /stats?days=7",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stats?days=7",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stats"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "7"
+                }
+              ]
+            },
+            "description": "Stats for last 7 days."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /stats?all=true",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stats?all=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stats"
+              ],
+              "query": [
+                {
+                  "key": "all",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": "Lifetime stats (--all)."
+          },
+          "response": []
+        },
+        {
+          "name": "GET /stats/summary",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/stats/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "stats",
+                "summary"
+              ]
+            },
+            "description": "Trimmed summary: sessions, prompts, steps, tokens, cost, tools.totals, activeDays, range."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

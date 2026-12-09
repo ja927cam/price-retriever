@@ -1,0 +1,6 @@
+$kind: http-request
+name: GET /stats - full stats
+description: Latest usage from `opencode stats --json`. Includes sessions, prompts, steps, tokens, cost, tools.
+url: "{{baseUrl}}/stats"
+method: GET
+order: 1000

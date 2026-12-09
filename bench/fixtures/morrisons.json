@@ -1,0 +1,145 @@
+{
+  "store": "morrisons",
+  "product": "Robinsons Apple & Blackcurrant 1.75L Double Concentrate No Added Sugar Squash 1.75L",
+  "fetched": {
+    "final_url": "https://groceries.morrisons.com/products/robinsons-double-strength-apple-blackcurrant-no-added-sugar-squash-1-75l/100918054",
+    "product_link": "https://groceries.morrisons.com/products/robinsons-double-strength-apple-blackcurrant-no-added-sugar-squash-1-75l/100918054",
+    "title": "Robinsons Double Strength Apple & Blackcurrant No Added Sugar Squash 1.75L - Morrisons Online Groceries & Offers",
+    "product_name": "Robinsons Double Strength Apple & Blackcurrant No Added Sugar Squash 1.75L",
+    "json_ld": [
+      {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "sku": "100918054",
+        "name": "Robinsons Double Strength Apple & Blackcurrant No Added Sugar Squash 1.75L",
+        "description": "A delicious squash drink made with real fruit and no added sugar, designed to deliver great taste that lasts longer. Its double-strength format means more servings per bottle\u2014making it a convenient and great-value choice for busy households.<br>Ideal for family mealtimes, after school moments and on-the-go water bottles, it\u2019s an easy way to help everyone enjoy drinking more water throughout the day.",
+        "image": [
+          "https://groceries.morrisons.com/images-v3/4b85987b-1398-4173-a0c1-3546047c9d74/4328bf58-b089-4f38-bb09-c168090f7177/500x500.jpg",
+          "https://groceries.morrisons.com/images-v3/4b85987b-1398-4173-a0c1-3546047c9d74/28354a57-cfa1-4828-86a0-c1870b6917fb/500x500.jpg",
+          "https://groceries.morrisons.com/images-v3/4b85987b-1398-4173-a0c1-3546047c9d74/3c0481b3-1057-472b-8de0-5a3675f71886/500x500.jpg",
+          "https://groceries.morrisons.com/images-v3/4b85987b-1398-4173-a0c1-3546047c9d74/3e0ccc1c-c4a7-498f-ae1b-83e0d574d424/500x500.jpg"
+        ],
+        "brand": "Robinsons",
+        "size": "1.75L",
+        "offers": {
+          "@type": "Offer",
+          "price": "2.75",
+          "priceCurrency": "GBP",
+          "itemCondition": "https://schema.org/NewCondition",
+          "availability": "https://schema.org/InStock"
+        },
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": "3.4",
+          "reviewCount": 2,
+          "ratingCount": 5
+        },
+        "review": [
+          {
+            "@type": "Review",
+            "reviewRating": {
+              "@type": "Rating",
+              "ratingValue": 1
+            },
+            "author": {
+              "@type": "Person",
+              "name": "Chelle"
+            },
+            "dateCreated": "2026-12-07T20:28:42.526032566Z",
+            "reviewBody": "why supermarkets feel the need for quadruple strength is beyond me. If I could this 0 stars I would. Seems Morrisons is slowly getting rid of all own brand Double strength so now having to buy Robinsons instead...",
+            "name": "Vile"
+          },
+          {
+            "@type": "Review",
+            "reviewRating": {
+              "@type": "Rating",
+              "ratingValue": 5
+            },
+            "author": {
+              "@type": "Person",
+              "name": "Davo"
+            },
+            "dateCreated": "2021-08-07T00:00:00Z",
+            "reviewBody": "Tasty and doesnt leave your teeth feeling like youve drank a bag of sugar. Good value for money too when its on the 2 for &#63;4 deal",
+            "name": "simply the best"
+          }
+        ]
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 0,
+            "item": {
+              "@id": "https://groceries.morrisons.com/categories/drinks/103644",
+              "name": "Drinks"
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "item": {
+              "@id": "https://groceries.morrisons.com/categories/drinks/squash/155111",
+              "name": "Squash"
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "item": {
+              "@id": "https://groceries.morrisons.com/categories/drinks/squash/apple-blackcurrant-summerfruit/155106",
+              "name": "Apple, Blackcurrant & Summerfruit"
+            }
+          }
+        ]
+      }
+    ],
+    "price_candidates": [
+      {
+        "sel": "[class*=\"price\"]",
+        "text": "Price\n\u00a32.75",
+        "html": "<div class=\"price-pack-size-container\"><div data-test=\"fop-price-wrapper\" class=\"sc-mmemlz-0 kImdqr\"><span class=\"salt-vc\">Price</span><span class=\"_display_1qp1j_1 sc-1fkdssq-1 eDGgtR\" data-test=\"fop-price\">\u00a32.75</span></div></div>"
+      },
+      {
+        "sel": "[class*=\"price\"]",
+        "text": "Price\n\u00a32.75",
+        "html": "<div class=\"price-pack-size-container\"><div data-test=\"fop-price-wrapper\" class=\"sc-mmemlz-0 kImdqr\"><span class=\"salt-vc\">Price</span><span class=\"_display_1qp1j_1 sc-1fkdssq-1 eDGgtR\" data-test=\"fop-price\">\u00a32.75</span></div></div>"
+      },
+      {
+        "sel": "[class*=\"price\"]",
+        "text": "Price\n\u00a32.75",
+        "html": "<div class=\"price-pack-size-container\"><div data-test=\"fop-price-wrapper\" class=\"sc-mmemlz-0 kImdqr\"><span class=\"salt-vc\">Price</span><span class=\"_display_1qp1j_1 sc-1fkdssq-1 eDGgtR\" data-test=\"fop-price\">\u00a32.75</span></div></div>"
+      },
+      {
+        "sel": "[class*=\"price\"]",
+        "text": "Price\n\u00a35.40",
+        "html": "<div class=\"price-pack-size-container\"><div data-test=\"fop-price-wrapper\" class=\"sc-mmemlz-0 kImdqr\"><span class=\"salt-vc\">Price</span><span class=\"_display_1qp1j_1 sc-1fkdssq-1 eDGgtR\" data-test=\"fop-price\">\u00a35.40</span></div></div>"
+      },
+      {
+        "sel": "[class*=\"price\"]",
+        "text": "Price\n\u00a31.39",
+        "html": "<div class=\"price-pack-size-container\"><div data-test=\"fop-price-wrapper\" class=\"sc-mmemlz-0 kImdqr\"><span class=\"salt-vc\">Price</span><span class=\"_display_1qp1j_1 sc-1fkdssq-1 eDGgtR\" data-test=\"fop-price\">\u00a31.39</span></div></div>"
+      },
+      {
+        "sel": "[class*=\"price\"]",
+        "text": "Price\n\u00a32.10",
+        "html": "<div class=\"price-pack-size-container\"><div data-test=\"fop-price-wrapper\" class=\"sc-mmemlz-0 kImdqr\"><span class=\"salt-vc\">Price</span><span class=\"_display_1qp1j_1 sc-1fkdssq-1 eDGgtR\" data-test=\"fop-price\">\u00a32.10</span></div></div>"
+      }
+    ],
+    "offer_texts": [
+      "Minimum: \u00a325.00",
+      "LIFE 1d+\n1 day typical product life plus delivery day",
+      "LIFE 1d+",
+      "LIFE 3d+\n3 days typical product life plus delivery day",
+      "LIFE 3d+",
+      "LIFE 2d+\n2 days typical product life plus delivery day"
+    ],
+    "per_unit": "(\u00a32.00/litre)",
+    "availability_hint": null,
+    "search_tiles": [],
+    "page_text": "Home\nDrinks\nSquash\nApple, Blackcurrant & Summerfruit\nProduct Image, tap to zoom\nProduct Image, tap to zoom\nProduct Image, tap to zoom\nProduct Image, tap to zoom\nRobinsons Double Strength Apple & Blackcurrant No Added Sugar Squash 1.75L\n(5)\nRating, 3.4 out of 5 from 5 reviews.\n1.75L \u00a31.57/litre\n1.75L\n(\u00a31.57/litre)\n\u00a32.75\nAdd\nShop all Robinsons\nYou might also like...\nRobinsons Double Strength Orange No Added Sugar Squash 1.75L\n(2)\nRating, 5.0 out of 5 from 2 reviews.\nRobinsons Double Strength Orange No Added Sugar Squash 1.75L\n1.75L\nOrdinarily \u00a31.57/litre\n(\u00a31.57/litre)\nPrice\n\u00a32.75\nAdd\nRobinsons Double Strength Orange & Pineapple No Added Sugar Squash 1.75L\n(3)\nRating, 5.0 out of 5 from 3 reviews.\nRobinsons Double Strength Orange & Pineapple No Added Sugar Squash 1.75L\n1.75L\nOrdinarily \u00a31.57/litre\n(\u00a31.57/litre)\nPrice\n\u00a32.75\nAdd\nRobinsons Double Strength Summer Fruits Squash\n(3)\nRating, 3.7 out of 5 from 3 reviews.\nRobinsons Double Strength Summer Fruits Squash\n1.75L\nOrdinarily \u00a31.57/litre\n(\u00a31.57/litre)\nPrice\n\u00a32.75\nAdd\nMorrisons British Beef Steak Mince 5% Fat 500g\nLIFE 1d+\n1 day typical product life plus delivery day\n(90)\nRating, 3.2 out of 5 from 90 reviews.\nMorrisons British Beef Steak Mince 5% Fat 500g\n500g\nOrdinarily \u00a310.80/kg\n(\u00a310.80/kg)\nPrice\n\u00a35.40\nAdd\nHovis Soft White Medium Bread 800g\nLIFE 3d+\n3 days typical product life plus delivery day\nVegetarian\nVegan\n(49)\nRating, 4.2 out of 5 from 49 reviews.\nHovis Soft White Medium Bread 800g\n800g\nOrdinarily \u00a31.74/kg\n(\u00a31.74/kg)\nPrice\n\u00a31.39\nAdd\nMorrisons Greengrocer Sweet Peppers 3 Pack (Colours May Vary)\nLIFE 2d+\n2 days typical product life plus delivery day\n(0)\nRating, 0.0 out of 5 from 0 reviews.\nMorrisons Greengrocer Sweet Peppers 3 Pack (Colours May Vary)\n3 per pack\nOrdinarily 70.0p/item\n(70.0p/item)\nPrice\n\u00a32.10\nAdd\nMorrisons British Chicken Breast Fillets 1kg\nLIFE 4d+\n4 days typical product life plus delivery day\n(106)\nRating, 2.2 out of 5 from 106 reviews.\nMorrisons British Chicken Breast Fillets 1kg\n1kg\nOrdinarily \u00a37.25/kg\n(\u00a37.25/kg)\nPrice\n\u00a37.25\nAdd\nWarburtons White Toastie Bread 800g\nLIFE 2d+\n2 days typical product life plus delivery day\nVegetarian\n(35)\nRating, 3.1 out of 5 from 35 reviews.\nWarburtons White Toastie Bread 800g\n800g\nOrdinarily \u00a31.75/kg\n(\u00a31.75/kg)\nPrice\n\u00a31.40\nAdd\nView next in You might also like...\nProduct Information\nA delicious squash drink made with real fruit and no added sugar, designed to deliver great taste that lasts longer. Its double-strength format means more servings per bottle\u2014making it a convenient and great-value choice for busy households.\nIdeal for family mealtimes, after school moments and on-the-go water bottles, it\u2019s an easy way to help everyone enjoy drinking more water throughout the day.\nBrand Marketing\nAt Robinsons we work hard, sourcing the tastiest, sun-ripened fruits, harvested in season at their freshest and juiciest.That\u2019s how we bring you delicious, real fruit flavour in every drop. Made with no added sugar, Robinsons squash is bursting with thirst-quenching fruity taste, helping you and your family stay refreshed and enjoy drinking more water every day.\nManufacturer Marketing\nBy Appointment to HM the Queen Manufacturers of Fruit Juices and Soft Drinks, Britvic Soft Drinks Ltd, Hemel Hempstead\nBrand\nRobinsons\nReturn To Address\nBritvic Soft Drinks Ltd.,\nHemel Hempstead,\nHP2 4TZ,\nUK.\n\nBritvic Ireland Ltd.,\nP.O. Box 2020,\nDublin 10,\nIreland.\nWant to get in touch?\nYou can phone us in GB & NI on 0800 032 1767, ROI on 1800 696 127, visit the Contact Us page on our website www.robinsonssquash.co.uk\nDietary Information (also see the ingredients section, where allergens are in bold).\nContains Sulphur Dioxide/Sulphites\nIngredients (ingredients and allergens may be subject to change, so it is important you check the labels supplied in each delivery).\nWater, Fruit Juices from Concentrate (Apple 18%, Blackcurrant 2%), Acids (Citric Acid, Malic Acid), Natural Flavouring, Acidity Regulator (Sodium Citrate), Concentrates (Carrot, Apple, Blueberry, Hibiscus), Sweeteners (Acesulfame K, Sucralose), Preservatives (Potassium Sorbate, Sodium Metabisulphite), Stabiliser (Cellulose Gum)\nFeatures\nDouble Strength, Real Fruit in Every Drop, No Added Sugar, Contains Naturally Occurring Sugars, Vegetarian Society Approved - Vegans\u00ae, Suitable for vegetarians and vegans\nPackage Type\nBottle\nFurther Description\nUse half as much. No added sugar. No artificial colours or flavours.\nLifestyle\nNo Added Sugar; Suitable for Vegans; Suitable for Vegetarians\nManufacturer\nBritvic Soft Drinks Ltd.,\nHemel Hempstead,\nHP2 4TZ,\nUK.\n\nBritvic Ireland Ltd.,\nP.O. Box 2020,\nDublin 10,\nIreland.\nStorage\nBest before end: See shoulder of bottle.\nOther Information\nFull Product Name:\nConcentrated Low Calorie Apple and Blackcurrant Soft Drink with Sweeteners.\n\nStorage:\nBest before end: See shoulder of bottle.\n\nUsage:\n70 Servings\n\nAdditional Information:\nRobinsons and the Robinsons Arch device are registered trade marks of Robinsons Soft Drinks Ltd.\n\nDisclaimer:\nAdults need around 2000 kcals a day (not applicable to non-food products or pet food). You should note that all products are subject to change and this can include the ingredients, allergens, nutrition, storage information, safety warnings, cooking instructions and alcohol content. Therefore it is important you check the labels and allergy advice of products supplied in each delivery. This page serves as a summary for information purposes only, and is designed to enhance your shopping experience on the website. While we have taken care in preparing this summary and believe it to be accurate, it is not a substitute for reading the product packaging and label prior to use. Where this description contains a link to another party's website for further information about the product, please note that Wm Morrisons Supermarkets Limited has no control over and no liability for the contents of a 3rd party website. You should also note that the picture images show only our serving suggestions of how to prepare your food - all table accessories and additional items and/or ingredients pictured with the product you are purchasing are not included. This data is supplied for personal use only. It may not be reproduced in any way whatsoever without Wm Morrisons Supermarkets Limited prior consent, nor without due acknowledgement.\nPreparation And Usage\n9 parts water + 1 part Robinsons\n\nShake well.\nNutritional Data\nTypical Values\tPer 100ml Diluted\u2020\tPer 250ml Diluted\u2020\nEnergy\t7kJ/2kcal\t18kJ/5kcal\nSalt\t0.03g\t0.08g\n\u2020Dilute 1 part concentrate with 9 parts water\t\t\nIt is important to add extra water if given to toddlers\t\t\nContains negligible amounts of fat, saturates, carbohydrate, sugars and protein\t\t\nContains Naturally Occurring Sugars\t\t\nBottle contains 70 servings\t\t\nRecycling Information\nWhole Packaging - Recycle\nSimilar Products\nRobinsons Apple & Blackcurrant No Added Sugar Squash 1L\nVegetarian\n(9)\nRating, 4.8 out of 5 from 9 reviews.\nRobinsons Apple & Blackcurrant No Added Sugar Squash 1L\nNow \u00a31.25, Was \u00a32\n(\u00a31.25/litre)\nOffer name: Now \u00a31.25, Was \u00a32, (\u00a31.25/litre), click to see a list of all products on this offer\n1L\nOrdinarily \u00a32.00/litre\n(\u00a32.00/litre)\nPrice\n\u00a31.25\nPrevious price\n\u00a32.00\nAdd\nMorrisons Double Concentrate No Added Sugar Apple & Blackcurrant Squash1.5L\nVegetarian\nVegan\n(23)\nRating, 2.9 out of 5 from 23 reviews.\nMorrisons Double Concentrate No Added Sugar Apple & Blackcurrant Squash1.5L\n1.5L\nOrdinarily 66.0p/litre\n(66.0p/litre)\nPrice\n\u00a30.99\nAdd\nCustomer reviews\nOverall ratings\n3.4 out of 5 (5)\nAverage 3.4 out of 5, based on 5 reviews.\nAdd a review\nBreakdown of ratings\n(3)\n3 reviewers rated 5 out of 5.\n(0)\n0 reviewers rated 4 out of 5.\n(0)\n0 reviewers rated 3 out of 5.\n(0)\n0 reviewers rated 2 out of 5.\n(2)\n2 reviewers rated 1 out of 5.\nCustomer reviews (2)\nCustomer reviews, 2 total.\nOpen to view a list of sorting options\nMost recent first\n1 out of 5\nVerified purchase\nVile\nRated 1 out of 5Verified purchase\nwhy supermarkets feel the need for quadruple strength is beyond me. If I could this 0 stars I would. Seems Morrisons is slowly getting rid of all own brand Double strength so now having to buy Robinsons instead...\nSubmitted 07/12/2026, by Chelle\nHelpful\n5 out of 5\nVerified purchase\nsimply the best\nRated 5 out of 5Verified purchase\nTasty and doesnt leave your teeth feeling like youve drank a bag of sugar. Good value for money too when its on the 2 for ?4 deal\nSubmitted 07/08/2021, by Davo\n1 person found this helpful\nHelpful\n...\nHome\nDrinks\nSquash\nApple, Blackcurrant & Summerfruit\nProduct Image, tap to zoom\nProduct Image, tap to zoom\nProduct Image, tap to zoom\nProduct Image, tap to zoom\nRobinsons Double Strength Apple & Blackcurrant No Added Sugar Squash 1.75L\n(5)\nRating, 3.4 out of 5 from 5 reviews.\n1.75L \u00a31.57/litre\n1.75L\n(\u00a31.57/litre)\n\u00a32.75\nAdd\nShop all Robinsons\nYou might also like...\nRobinsons Double Strength Orange No Added Sugar Squash 1.75L\n(2)\nRating, 5.0 out of 5 from 2 reviews.\nRobinsons Double Strength Orange No Added Sugar Squash 1.75L\n1.",
+    "html": null
+  }
+}

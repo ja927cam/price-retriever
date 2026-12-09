@@ -1,0 +1,6 @@
+$kind: http-request
+name: GET /auth/export - masked export
+description: Export credentials with keys masked (oc_sk_...DHlU). Secrets never exposed in full.
+url: "{{baseUrl}}/auth/export"
+method: GET
+order: 2000

@@ -1,0 +1,16 @@
+$kind: http-request
+name: POST /auth/keys - add Anthropic key
+description: Example for Anthropic provider.
+url: "{{baseUrl}}/auth/keys"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "integration": "anthropic",
+      "key": "sk-ant-...",
+      "label": "Anthropic"
+    }
+order: 4000

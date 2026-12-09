@@ -1,0 +1,16 @@
+$kind: http-request
+name: POST /price - Tesco with URL
+description: If URL is provided, agent tries it first and falls back to search if invalid/redirect/wrong product. | Returns `pricing` {standard_price, loyalty_price, loyalty_scheme, per_unit_price} and `offer` {description, type, required_quantity, paid_quantity, free_quantity, bundle_price, effective_unit_price, loyalty_only}. Null if no offer.
+url: "{{baseUrl}}/price"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "store": "tesco",
+      "product": "Tesco Finest Coffee 200g",
+      "url": "https://www.tesco.com/groceries/en-GB/products/303123456"
+    }
+order: 2000

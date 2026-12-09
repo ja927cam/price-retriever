@@ -1,0 +1,151 @@
+# Deployment
+
+## Container image
+
+Everything runs in one image. No host-side browser, no host-side OpenCode.
+
+`Dockerfile` summary:
+
+- Base `python:3.12-slim` for a small, reproducible starting point.
+- Node 20 via NodeSource, then `npm install -g opencode-ai@latest` for the CLI.
+- Chromium's shared-library dependencies (libnss3, libgbm1, libasound2, GTK, …) installed
+  explicitly so Playwright can run headless without a desktop environment.
+- Python dependencies from `requirements.txt`, then `playwright install --with-deps chromium`.
+- Application copied to `/app`, non-root `appuser` with a home directory, since OpenCode
+  stores credentials under `$HOME/.config/opencode`.
+- `EXPOSE 8000`, plus a `HEALTHCHECK` that hits `/health`.
+
+### Reproducibility
+
+Pin what you care about reproducing. The Python dependencies are pinned in
+`requirements.txt`. The OpenCode CLI is installed at `@latest`; if you need bit-for-bit
+rebuilds, replace that with an explicit version (`npm install -g opencode-ai@<version>`),
+and consider pinning the Playwright/Chromium pair by keeping `playwright` pinned in
+`requirements.txt` (its Chromium build is then deterministic).
+
+## docker compose
+
+```yaml
+services:
+  price-retriever:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENCODE_MODEL=${OPENCODE_MODEL:-opencode-go/deepseek-v4.1-flash}
+      - OPENCODE_TIMEOUT=${OPENCODE_TIMEOUT:-120}
+      - BROWSER_TIMEOUT=${BROWSER_TIMEOUT:-30000}
+      - MAX_CONCURRENCY=${MAX_CONCURRENCY:-3}
+    volumes:
+      - opencode-config:/home/appuser/.config/opencode
+    restart: unless-stopped
+
+volumes:
+  opencode-config:
+```
+
+Bring it up:
+
+```bash
+docker compose up -d --build
+curl http://localhost:8000/health
+docker compose logs -f
+```
+
+The named volume `opencode-config` persists credentials and OpenCode settings across image
+rebuilds. It does **not** persist browser state — contexts are per-request and discarded.
+
+## Environment variables
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `OPENCODE_MODEL` | `opencode-go/deepseek-v4.1-flash` | Initial active model (`provider/model[#variant]`) |
+| `OPENCODE_TIMEOUT` | `120` | Seconds before an agent invocation is killed |
+| `BROWSER_TIMEOUT` | `30000` | Playwright navigation timeout, milliseconds |
+| `MAX_CONCURRENCY` | `3` | Simultaneous retrievals/browser contexts |
+| `OPENCODE_CONFIG_DIR` | `~/.config/opencode` | Where credentials are read from |
+
+Copy `.env.example` to `.env` and adjust. Also note that `MAX_CONCURRENCY` directly bounds
+memory: each Chromium context is a few hundred MB.
+
+## Authentication
+
+There are two supported ways to get a provider key into the container. Neither puts a
+credential in an image layer.
+
+### In-band, via the API (recommended)
+
+```bash
+curl -X POST http://localhost:8000/auth/keys \
+  -H 'Content-Type: application/json' \
+  -d '{"integration":"opencode-go","key":"oc_sk_...","label":"OpenCode Go"}'
+
+curl http://localhost:8000/auth          # confirm, secrets masked
+```
+
+The key is imported through `opencode auth import` into the mounted config volume.
+
+### Out-of-band, from a machine that is already authenticated
+
+```bash
+opencode auth export > creds.json
+docker compose exec -T price-retriever opencode auth import < creds.json
+rm creds.json
+```
+
+Or seed the volume once with a throwaway container:
+
+```bash
+docker compose run --rm -T price-retriever opencode auth import < creds.json
+```
+
+### Verify the container can actually invoke OpenCode
+
+```bash
+docker compose exec price-retriever opencode --version
+docker compose exec price-retriever opencode run --model opencode/deepseek-v4.1-flash-free \
+  --format json 'Return only this JSON: {"success": true, "price": 1.00}'
+```
+
+If that prints JSONL with a `text` part, non-interactive execution works. If it complains
+about credentials, re-check the auth step above.
+
+## Choosing an initial model
+
+The initial model comes from `OPENCODE_MODEL`, so it is set at deploy time and can be
+changed at runtime with `PUT /model` without touching the container.
+
+```bash
+curl -X PUT http://localhost:8000/model \
+  -H 'Content-Type: application/json' \
+  -d '{"provider":"opencode","model":"deepseek-v4.1-flash-free"}'
+```
+
+See `docs/models.md` for measured behaviour and token cost per model before picking one.
+
+## Resource sizing
+
+- A retrieval is dominated by Chromium plus one short model call. 1 vCPU and ~1.5 GB is
+  comfortable for `MAX_CONCURRENCY=3`; give 2 vCPU / 2 GB+ if you want to raise it.
+- Batch calls fan out to one agent per store; with five stores and concurrency 3, expect the
+  batch to take roughly two waves of the slowest store.
+- No persistent disk is required beyond the small config volume.
+
+## Reverse proxy notes
+
+If you put nginx or Caddy in front:
+
+- `POST /prices` is slow by design (agent + browser). Set `proxy_read_timeout` to at least
+  300s, or callers will see 504s that look like service failures.
+- Do not enable response buffering changes that break the `/docs` Swagger UI.
+- Terminate TLS at the proxy; the service itself speaks plain HTTP on 8000.
+
+## Upgrading
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+Credentials and the selected model survive in the volume. In-flight requests are not
+preserved across a restart; the calling application should retry.

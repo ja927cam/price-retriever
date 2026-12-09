@@ -1,0 +1,16 @@
+services:
+  price-retriever:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENCODE_MODEL=${OPENCODE_MODEL:-opencode-go/deepseek-v4.1-flash}
+      - OPENCODE_TIMEOUT=${OPENCODE_TIMEOUT:-120}
+      - BROWSER_TIMEOUT=${BROWSER_TIMEOUT:-30000}
+      - MAX_CONCURRENCY=${MAX_CONCURRENCY:-3}
+    volumes:
+      - opencode-config:/home/appuser/.config/opencode
+    restart: unless-stopped
+
+volumes:
+  opencode-config:

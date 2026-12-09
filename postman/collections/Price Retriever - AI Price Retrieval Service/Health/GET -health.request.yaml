@@ -1,0 +1,6 @@
+$kind: http-request
+name: GET /health
+description: Health check - returns API, OpenCode CLI and browser (Chromium) status + active model.
+url: "{{baseUrl}}/health"
+method: GET
+order: 1000
