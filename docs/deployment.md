@@ -144,6 +144,44 @@ See `docs/models.md` for measured accuracy, latency and cost per model.
   batch to take roughly two waves of the slowest store.
 - No persistent disk is required beyond the small config volume.
 
+## Deploying to a home server / NAS
+
+The whole thing is one compose project. On the target host:
+
+```bash
+git clone https://github.com/ja927cam/price-retriever ~/price-retriever
+cd ~/price-retriever
+cp .env.example .env          # then set MAIL_* and optionally OPENCODE_MODEL
+docker compose up -d --build
+```
+
+Or from a workstation, using the bundled script (pulls, keeps `.env`, rebuilds, waits for
+health, prints the UI link):
+
+```bash
+./scripts/deploy.sh james@10.77.0.10
+```
+
+Then authenticate the model once and open the UI:
+
+```bash
+curl -X POST http://HOST:8000/auth/keys -H 'Content-Type: application/json' \
+  -d '{"integration":"google","key":"<AI Studio key>"}'
+open http://HOST:8000/ui
+```
+
+Notes for 24/7 operation:
+
+- `restart: unless-stopped` on the service, and a container `HEALTHCHECK` that hits `/health`,
+  so Docker restarts it if the API stops answering.
+- Two volumes only: `opencode-config` (credentials) and `watch-data` (watches, cache, alert
+  history). Nothing else survives a rebuild.
+- The scheduler runs inside the same process; no cron, no sidecar.
+- Build takes several minutes the first time because it installs Chromium **and** Firefox plus
+  the OpenCode CLI. Subsequent rebuilds reuse those layers.
+- If the host is behind a firewall, only port 8000 needs exposing on the LAN. Prefer
+  `UI_USER`/`UI_PASSWORD` or a reverse proxy if it is reachable more widely.
+
 ## Reverse proxy notes
 
 If you put nginx or Caddy in front:
