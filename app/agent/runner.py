@@ -651,6 +651,14 @@ async def retrieve_with_browser(store: str, product: str, url: Optional[str] = N
         if method and method not in merged:
             merged[method] = {"method": method, "price": o.get("price"), "unit": o.get("unit")}
     if result.get("success") and merged:
+        # Sanity: a purchase method for this item cannot be wildly different from its price.
+        # Guards against a selector matching an unrelated block (e.g. a £49 "Fresh" tile).
+        base = (merged.get("one_time_purchase") or {}).get("price") or result.get("price")
+        if base:
+            merged = {m: o for m, o in merged.items()
+                      if m == "one_time_purchase" or
+                      (isinstance(o.get("price"), (int, float)) and
+                       0.3 * base <= o["price"] <= 3.0 * base)}
         result["buying_options"] = list(merged.values())
 
     # Derive the headline offer from the observed ways to buy: a cheaper subscription or
